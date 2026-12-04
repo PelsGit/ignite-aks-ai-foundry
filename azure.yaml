@@ -1,4 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# Extended Ignite lab only. For the focused BYO-AKS demo, use demos/foundry-byo-aks/azure.yaml.
+# This root project provisions the separate FastAPI/MCP lab and its supporting resources;
+# it does not deploy a Foundry hosted agent to AKS.
 name: ignite-aks-ai-foundry
 metadata:
   template: ignite-aks-ai-foundry@0.1.0

@@ -2,9 +2,11 @@
 
 [Lab home](../../README.md) | [Start module 01](01-prerequisites.md)
 
+> **This is the extended Ignite lab, not the focused BYO-AKS hosted-agent demo.** Its base deploys a separate FastAPI/MCP application and other resources. For Foundry's hosted-agent runtime on your AKS cluster, use the [focused demo guide](../hosted-agent-demo/README.md); it provisions only the AKS foundation and leaves Foundry and agent setup to the attendee.
+
 Follow this folder from setup to cleanup. Run PowerShell commands in **PowerShell 7 from the repository root**, not from this documentation folder. Module 04 explicitly switches to Linux-compatible Bash and then the edge host. Relative paths such as `.kube/agents` always start at the repository root.
 
-The original Bicep, scripts, manifests and application workflow remain the code track. Any required portal operations are explained in the relevant module; no portal-track module is a prerequisite.
+The Bicep, scripts, manifests and application workflow below belong to the extended lab. Any required portal operations are explained in the relevant module; no portal-track module is a prerequisite.
 
 ## Modules
 
@@ -12,7 +14,7 @@ The original Bicep, scripts, manifests and application workflow remain the code 
 |---|---|---|
 | 01 | [Access, setup and CPU baseline](01-prerequisites.md) | Check permissions/quota, deploy once, verify Guided and record a baseline. |
 | 02 | [Model serving](02-aks-ai-manager.md) | Keep CPU or switch chat to Foundry serverless or AI Manager GPU, retaining vision and rollback. |
-| 03 | [Foundry project and hosting boundary](03-foundry-aks-compute.md) | Inspect the project; distinguish the AKS app from access-gated hosted-agent onboarding. |
+| 03 | [Foundry project and hosting boundary](03-foundry-aks-compute.md) | Inspect the broader lab's project; use the focused guide for the BYO-AKS hosted-agent walkthrough. |
 | 04 | [Flex nodes](04-flex-nodes.md) | Prepare plant networking, bootstrap the edge host and verify workload placement. |
 | 05 | [Kata and Agent Sandbox](05-pod-sandboxing-agent-sandbox.md) | Verify baseline isolation; attempt Sandbox only with genuine Kata v2 capacity. |
 | 06 | [Agent Grid](06-agent-grid.md) | Check eligibility, configure policies and collect attributable allowed/denied evidence. |

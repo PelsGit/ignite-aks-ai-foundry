@@ -28,7 +28,7 @@ resource project 'Microsoft.CognitiveServices/accounts/projects@2025-06-01' = {
   identity: { type: 'SystemAssigned' }
   properties: {
     displayName: 'Caldova line troubleshooting'
-    description: 'Ignite BRK420 lab - Foundry models and agents on AKS'
+    description: 'Extended Ignite lab - Foundry project for model and application exercises; no hosted agent is deployed'
   }
 }
 

@@ -1,5 +1,7 @@
 # 05 - Inspect Kata isolation and optionally create a Sandbox
 
+> **Optional extended-lab exercise:** this inspects the legacy FastAPI deployment and optional Sandbox extension; it is not the Foundry hosted-agent runtime. The focused demo creates a dedicated Kata sandbox node pool for Foundry. See the [hosted-agent infrastructure guide](../hosted-agent-demo/infrastructure.md).
+
 [Previous: plant compute](04-flex-nodes.md) | [Portal experience](README.md) | [Next: governed networking](06-agent-grid.md)
 
 **Learn:** kernel isolation is different from allocating an execution environment per task. The base agent is one long-running Deployment with the legacy `kata-vm-isolation` runtime; it does not allocate SandboxClaims per troubleshooting request.

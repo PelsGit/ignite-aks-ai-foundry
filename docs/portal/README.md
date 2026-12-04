@@ -2,6 +2,8 @@
 
 [Lab home](../../README.md) | [Start module 01](01-prerequisites.md)
 
+> **This is the extended Ignite lab, not the focused BYO-AKS hosted-agent demo.** Its base deploys a separate FastAPI/MCP application and other resources. For Foundry's hosted-agent runtime on your AKS cluster, use the [focused demo guide](../hosted-agent-demo/README.md) and its [step-by-step portal walkthrough](../hosted-agent-demo/portal-walkthrough.md).
+
 Follow modules 01-08 **in this folder**. Each contains the steps, required commands/YAML, checkpoints and recovery for that stage. You never need to open a code-track module to finish a portal module.
 
 Portal-first does not mean command-free. Exact baseline deployment, host bootstrap and some runtime checks need a terminal. Those steps are included where needed and identify **which shell, machine and cluster** to use. Commands run from the repository root unless a step says otherwise.
@@ -12,7 +14,7 @@ Portal-first does not mean command-free. Exact baseline deployment, host bootstr
 |---|---|---|---|
 | 01 | [Access, setup and CPU baseline](01-prerequisites.md) | Azure portal + local PowerShell + app browser | Prepare access, deploy once and record a working baseline. |
 | 02 | [Model serving](02-aks-ai-manager.md) | Foundry/Azure portal + Kubernetes YAML editor | Keep CPU, use Foundry serverless chat, or test AI Manager GPU inference without breaking vision. |
-| 03 | [Foundry project and hosting boundary](03-foundry-aks-compute.md) | Foundry portal + Azure portal | Inspect the project and identify the own-AKS preview boundary. |
+| 03 | [Foundry project and hosting boundary](03-foundry-aks-compute.md) | Foundry portal + Azure portal | Inspect the broader lab's project; use the focused guide for the BYO-AKS hosted-agent walkthrough. |
 | 04 | [Flex nodes](04-flex-nodes.md) | Azure portal + Bash + Linux host | Join the edge host and prove workload placement. |
 | 05 | [Kata and Agent Sandbox](05-pod-sandboxing-agent-sandbox.md) | Azure portal + runtime checks | Separate the working legacy runtime from optional Kata v2 Sandbox. |
 | 06 | [Agent Grid](06-agent-grid.md) | Azure portal + controlled pod tests | Attach, enroll, apply policy and verify its verdicts. |
@@ -50,7 +52,7 @@ Module 01 establishes the working base. Modules 02-06 are optional, independentl
 | Exact baseline and images | Inspect Deployments, ACR and AKS resources | `azd up` runs the Bicep and image/deployment hooks. No equivalent one-click portal package is supplied. |
 | Kubernetes objects | Workloads, Configuration, Network policies, Custom resources, Apply a YAML | YAML is code; edits need Kubernetes authorization and API reachability. |
 | AI Manager model lifecycle | Catalog, Select SKU, deployment status, playground, scaling and deletion | App connection needs config/secret/Deployment updates, included in module 02. |
-| Foundry project | Inspect the existing project | Own-AKS onboarding is access-gated; no verified public wizard is supplied. |
+| Foundry hosted-agent runtime on your AKS | Follow the [focused portal walkthrough](../hosted-agent-demo/portal-walkthrough.md) | Choose Connected AKS cluster (preview), configure identities/storage, then deploy and verify the hosted agent. |
 | Flex | Inspect networks, VM identity, nodes and workloads; assign scoped IAM roles | Networking/plugin commands and actual Linux-host bootstrap, included in module 04. |
 | Kata / Sandbox | Inspect pool/workload YAML and apply test manifests | Runtime checks and extension setup, included in module 05. |
 | Agent Grid | Create, attach, enroll, policies, diagnostics and flow visualization | Traffic must be generated from the enrolled workload, included in module 06. |
@@ -60,7 +62,7 @@ Module 01 establishes the working base. Modules 02-06 are optional, independentl
 
 ## Source register
 
-**Documentation checked: 25 November 2026; Foundry serverless references checked 26 November 2026.** UI names are grounded in the following Microsoft documentation, not fabricated screenshots. Official screenshots are available in the linked articles. Preview controls, access and regions can change; a missing control is not permission to guess a replacement or weaken governance.
+**Documentation checked: 4 December 2026.** UI names are grounded in the following Microsoft documentation, not fabricated screenshots. Official screenshots are available in the linked articles. Preview controls, access and regions can change; a missing control is not permission to guess a replacement or weaken governance.
 
 | Topic | Reference |
 |---|---|
@@ -71,6 +73,8 @@ Module 01 establishes the working base. Modules 02-06 are optional, independentl
 | Model plans, endpoints and roles | [Estimate cost](https://learn.microsoft.com/azure/aks/ai-manager/estimate-cost), [Connect](https://learn.microsoft.com/azure/aks/ai-manager/connect-to-endpoint), [Grant access](https://learn.microsoft.com/azure/aks/ai-manager/grant-access) |
 | Foundry serverless | [Deploy models](https://learn.microsoft.com/azure/foundry/foundry-models/how-to/deploy-foundry-models), [endpoints](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/endpoints), [deployment types](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types) |
 | Foundry hosting boundary | [Hosted agents](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents) |
+| Foundry hosted agent on customer-managed AKS | [Quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks), [prerequisites](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites) |
+| Supporting identities and storage | [Manual preparation guide](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources) |
 | Flex setup | [Networking](https://learn.microsoft.com/azure/aks/configure-flex-nodes-networking), [Host/identity](https://learn.microsoft.com/azure/aks/prepare-flex-node-host-identity), [Attach](https://learn.microsoft.com/azure/aks/attach-flex-node-to-aks) |
 | Runtime and Sandbox gates | [Agent Sandbox extension](https://learn.microsoft.com/azure/aks/agent-sandbox-cluster-extension) |
 | Agent Grid eligibility and UI | [Overview](https://learn.microsoft.com/azure/agent-grid/overview), [Configure](https://learn.microsoft.com/azure/agent-grid/configure-agent-grid) |

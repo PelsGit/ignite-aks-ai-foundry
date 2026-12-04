@@ -1,5 +1,7 @@
 # 06 - Govern agent traffic with Agent Grid
 
+> **Optional extended-lab exercise:** Agent Grid is a separate preview for the legacy FastAPI/MCP lab, not a prerequisite for Foundry hosted agents on AKS. For the focused demo, follow the [hosted-agent guide](../hosted-agent-demo/README.md).
+
 [Previous: isolation](05-pod-sandboxing-agent-sandbox.md) | [Portal experience](README.md) | [Next: evidence and cost](07-observability-cost.md)
 
 **Learn:** compute isolation and network/tool authorization solve different problems. You will distinguish attachment from enrollment, apply a narrowly scoped policy and attribute an actual deny to its deciding Grid rule.

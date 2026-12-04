@@ -1,5 +1,7 @@
 # 06 - Agent Grid: governed agent traffic
 
+> **Optional extended-lab exercise:** Agent Grid is a separate preview for the legacy FastAPI/MCP lab, not a prerequisite for Foundry hosted agents on AKS. For the focused demo, follow the [hosted-agent guide](../hosted-agent-demo/README.md).
+
 **Session ref:** ~24:00-30:00, policy and security across agents and tools.
 
 [Previous: compute isolation](05-pod-sandboxing-agent-sandbox.md) | [Code experience](README.md) | [Next: evidence and cost](07-observability-cost.md)

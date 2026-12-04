@@ -1,5 +1,7 @@
 # 07 - Observability and cost
 
+> **Extended-lab only:** this page observes the separate FastAPI/MCP application and its infrastructure. Use the [hosted-agent portal walkthrough](../hosted-agent-demo/portal-walkthrough.md) to verify the focused Foundry deployment.
+
 **Session ref:** ~30:00-34:00, observable and auditable infrastructure.
 
 [Previous: network evidence](06-agent-grid.md) | [Code experience](README.md) | [Next: cleanup](08-cleanup.md)

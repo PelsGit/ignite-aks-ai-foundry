@@ -1,5 +1,7 @@
 # 01 – Prerequisites and preview access
 
+> **Extended lab only:** these prerequisites deploy the separate FastAPI/MCP lab and may include preview and GPU exercises. For the focused Foundry hosted-agent demo, start with the [BYO-AKS guide](../hosted-agent-demo/README.md); it does not require the extended lab's GPU exercises or Foundry resources.
+
 Most capabilities shown in BRK420 are **preview** (some **limited preview**). Do this first; some approvals take days.
 
 [Code experience](README.md) | [Next: models](02-aks-ai-manager.md)
@@ -39,14 +41,13 @@ az provider register -n Microsoft.CognitiveServices
 
 > A registered flag does not prove runtime capability. The base workload uses `kata-vm-isolation`; the current Agent Sandbox Kata path needs verified **v2** RuntimeClass and node support. Complete [module 05's gates](05-pod-sandboxing-agent-sandbox.md#2-agent-sandbox-extension-preview) before attempting it. If a flag is `Pending`, obtain approval; wait for feature and provider registration to finish.
 
-## Limited-preview sign-ups (manual approval)
+## Limited-preview sign-ups (optional extended-lab exercises)
 
 | Capability | Where |
 |---|---|
-| Foundry models & hosted agents on your own AKS ("AKS compute") | https://aka.ms/byoaks-foundry-registration |
 | Agent Grid | https://learn.microsoft.com/azure/agent-grid/overview (request access link on the page) |
 
-Missing options can also mean wrong tenant, insufficient RBAC, unsupported region or a changed preview UI. The Foundry own-AKS registration link is historical; confirm current onboarding with the preview owner rather than assuming menu labels. Agent Grid also requires its own provider/features and compatible cluster: see [module 06](06-agent-grid.md). The CPU app does not depend on these two limited previews.
+The Foundry hosted-agent-on-AKS preview is a separate, focused demo path, not a feature-registration prerequisite for this extended lab. In the tenant checked for this demo, **Connected AKS cluster (preview)** is visible; availability and cluster eligibility can still vary. Follow the [published quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks) and the [focused demo guide](../hosted-agent-demo/README.md). Agent Grid has its own access and cluster requirements; see [module 06](06-agent-grid.md).
 
 ## Quota
 

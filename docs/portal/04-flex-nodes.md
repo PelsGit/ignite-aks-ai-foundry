@@ -1,5 +1,7 @@
 # 04 - Bring the plant host into AKS with Flex nodes
 
+> **Optional extended-lab exercise:** this adds a separate plant/edge-cluster scenario and is not required for the focused BYO-AKS demo. Follow the [hosted-agent guide](../hosted-agent-demo/README.md) for the CPU-only hosted-agent path.
+
 [Previous: hosting boundary](03-foundry-aks-compute.md) | [Portal experience](README.md) | [Next: isolation](05-pod-sandboxing-agent-sandbox.md)
 
 **Learn:** peering connects networks, a CNI connects pods, a Flex pool describes external capacity, and bootstrap actually joins a host. You will inspect those boundaries in the portal, then prove a workload runs on the edge VM.
