@@ -1,5 +1,7 @@
 # 05 - Kata pod isolation and the Agent Sandbox extension
 
+> **Optional extended-lab exercise:** this inspects the legacy FastAPI deployment and optional Sandbox extension; it is not the Foundry hosted-agent runtime. The focused demo creates a dedicated Kata sandbox node pool for Foundry. See the [hosted-agent infrastructure guide](../hosted-agent-demo/infrastructure.md).
+
 **Session ref:** ~20:00-24:00, isolated execution boundaries.
 
 [Previous: edge compute](04-flex-nodes.md) | [Code experience](README.md) | [Next: governed networking](06-agent-grid.md)

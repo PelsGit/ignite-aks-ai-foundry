@@ -1,5 +1,7 @@
 # 07 - Observe outcomes and account for cost
 
+> **Extended-lab only:** this page observes the separate FastAPI/MCP application and its infrastructure. Use the [hosted-agent portal walkthrough](../hosted-agent-demo/portal-walkthrough.md) to verify the focused Foundry deployment.
+
 [Previous: network policy](06-agent-grid.md) | [Portal experience](README.md) | [Next: cleanup](08-cleanup.md)
 
 **Learn:** browser outcomes, application telemetry, cluster health and policy verdicts are different evidence. Compare only features actually exercised against module 01's baseline, then account for their complete resource footprint.

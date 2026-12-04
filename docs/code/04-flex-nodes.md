@@ -1,5 +1,7 @@
 # 04 – Flex nodes: bring Plant 2's edge server into AKS
 
+> **Optional extended-lab exercise:** this adds a separate plant/edge-cluster scenario and is not required for the focused BYO-AKS demo. Follow the [hosted-agent guide](../hosted-agent-demo/README.md) for the CPU-only hosted-agent path.
+
 **Session ref:** ~15:00–19:00 ("heterogeneous infrastructure ... multiple plants ... some things on-prem").
 
 [Previous: hosting boundary](03-foundry-aks-compute.md) | [Code experience](README.md) | [Next: isolation](05-pod-sandboxing-agent-sandbox.md)

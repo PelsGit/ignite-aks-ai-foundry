@@ -1,5 +1,7 @@
 # 02 - Deploy a model with AI Manager
 
+> **Optional extended-lab exercise:** this deploys or connects a model to the separate FastAPI application. The AI Manager exercise for Ignite's model-serving moment needs eligible GPU capacity; Foundry serverless inference is remote model hosting. Neither is the Foundry hosted-agent runtime. For the focused BYO-AKS demo, use the [hosted-agent guide](../hosted-agent-demo/README.md).
+
 [Previous: baseline](01-prerequisites.md) | [Portal experience](README.md) | [Next: Foundry boundary](03-foundry-aks-compute.md)
 
 **Learn:** replace CPU chat inference while retaining the browser agent, MCP tools and vision endpoint from module 01. First prove the model independently; only then change the application.

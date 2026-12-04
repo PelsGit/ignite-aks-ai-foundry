@@ -2,14 +2,16 @@
 
 [Lab home](../README.md)
 
-Pick one folder and follow its modules in order. Each experience contains setup, the optional exercises, verification, troubleshooting and cleanup. You do not need to read the other experience.
+For the focused **Foundry hosted-agent runtime on customer-managed AKS** demo, use the [hosted-agent guide](hosted-agent-demo/README.md). It provisions only the AKS foundation and leaves Foundry and agent setup to the attendee.
+
+The Portal and Code folders below describe the **extended Ignite lab**, a separate FastAPI/MCP application and optional exercises. Their setup provisions additional resources; it does not deploy a Foundry hosted agent to AKS. Do not use those tracks when following the focused demo.
 
 | Experience | Start | How it works |
 |---|---|---|
-| **Portal** | [Portal experience](portal/README.md) | Azure/Foundry portal and browser steps first. Necessary commands and YAML are included in the module where you need them, with the correct shell and target. |
-| **Code** | [Code experience](code/README.md) | PowerShell/Bash, Bicep and Kubernetes commands first. Documented portal-only/access-gated operations are explained inline. |
+| **Extended Portal lab** | [Portal experience](portal/README.md) | Azure/Foundry portal and browser steps first, for the separate full-lab deployment. |
+| **Extended Code lab** | [Code experience](code/README.md) | PowerShell/Bash, Bicep and Kubernetes steps for the separate full-lab deployment. |
 
-Both use the same repository and baseline resources. These folders are alternative instructions, **not two deployments**. If the lab already exists, resume it rather than running setup again.
+The Portal and Code folders are alternative instructions for the **same extended-lab resources**, not two deployments.
 
 | Module | Portal experience | Code experience |
 |---|---|---|

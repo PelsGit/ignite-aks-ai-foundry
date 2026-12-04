@@ -1,5 +1,7 @@
 # 02 – AKS AI Manager (models on your own AKS)
 
+> **Optional extended-lab exercise:** this deploys or connects a model to the separate FastAPI application. The AI Manager exercise for Ignite's model-serving moment needs eligible GPU capacity; Foundry serverless inference is remote model hosting. Neither is the Foundry hosted-agent runtime. For the focused BYO-AKS demo, use the [hosted-agent guide](../hosted-agent-demo/README.md).
+
 **Session ref:** 06:10–08:30 ("AKS AI Manager ... connecting the dots from Foundry managed service to AKS").
 
 AI Manager is an ARM API (`Microsoft.ContainerService/aiManagers`) that installs and operates an open-source inference stack (model serving, LLM gateway, autoscaling) on an AKS cluster, so you don't wire up Helm charts yourself. It exposes **namespaces**, each with an OpenAI-compatible gateway endpoint and keys.

@@ -1,5 +1,7 @@
 # 01 - Access, setup and the CPU baseline
 
+> **Extended lab only:** these steps deploy the separate FastAPI/MCP lab and may include preview and GPU exercises. For the focused Foundry hosted-agent demo, start with the [BYO-AKS guide](../hosted-agent-demo/README.md); it does not require the extended lab's GPU exercises or Foundry resources.
+
 [Portal experience](README.md) | [Next: models](02-aks-ai-manager.md)
 
 **Learn:** connect the Azure resources to a working agent/tool/model flow before replacing any layer. You will deploy once, inspect the result visually and record a baseline for later comparisons.
@@ -23,7 +25,7 @@
 
 4. Wait for **Registered**. Pending access is not fixed by changing tools.
 5. Under **Resource providers**, check/register `Microsoft.ContainerService`, `Microsoft.KubernetesConfiguration` and `Microsoft.CognitiveServices` as applicable. Refresh provider registration after feature registration.
-6. Foundry own-AKS hosting and Agent Grid have separate access gates. The [historical own-AKS registration](https://aka.ms/byoaks-foundry-registration) is an access lead, not a deployment contract. Agent Grid also requires `Microsoft.NetworkSecurity/AgentGridPreview`, its provider and `Microsoft.ContainerService/EnableAgentFabricPreview`; module 06 handles eligibility. Neither preview is required for the CPU app.
+6. Foundry own-AKS hosting and Agent Grid have separate access gates. For current Foundry own-AKS onboarding, use the [published quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks) and the [focused demo guide](../hosted-agent-demo/README.md); the broader CPU app does not configure hosting. Agent Grid also requires `Microsoft.NetworkSecurity/AgentGridPreview`, its provider and `Microsoft.ContainerService/EnableAgentFabricPreview`; module 06 handles eligibility.
 
 Some flags are not exposed in the portal. **Terminal fallback, local PowerShell**, only with subscription-owner approval:
 

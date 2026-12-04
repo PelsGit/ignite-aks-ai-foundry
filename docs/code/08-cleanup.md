@@ -1,5 +1,7 @@
 # 08 - Cleanup and verify
 
+> **Extended-lab only:** these commands inventory and remove resources from the separate FastAPI/MCP lab. Do not use them to clean up the focused BYO-AKS demo; follow the [focused infrastructure guide](../hosted-agent-demo/infrastructure.md) and verify the target resource group before deletion.
+
 [Previous: evidence and cost](07-observability-cost.md) | [Code experience](README.md) | [Lab home](../../README.md)
 
 **Learn:** teardown follows resource dependencies, including optional resources not tracked by azd. Stopping compute is not deletion.
