@@ -10,7 +10,7 @@ This preparation step creates **only the AKS foundation**: a resource group, vir
 - Check the current [BYO-AKS region and cluster requirements](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites). Choose an enabled region for both the new cluster and the later Foundry resource.
 - Confirm quota and SKU availability for **CPU** nodes. The defaults are one `Standard_D4ds_v5` system node and one `Standard_D8as_v5` sandbox node; there are no GPU VMs.
 - The signed-in identity needs permission to create a resource group, virtual network, AKS cluster, and required role assignments. Kubernetes access is separate from Azure resource access.
-- Use a new disposable azd environment name. Do not select or reuse the existing `ignite-aks` environment.
+- Use a new disposable azd environment name, or reuse the existing hosted-agent cluster after confirming it meets the requirements. Never select the separate edge demo environment.
 - Install Azure CLI, Azure Developer CLI, and Bicep; sign in using your organization's approved process.
 
 The preview requirements can change. If the region, AKS version, VM sizes, or Kata node image are not accepted by the current preview, stop and use the latest official requirements rather than weakening them or editing the existing lab cluster.
