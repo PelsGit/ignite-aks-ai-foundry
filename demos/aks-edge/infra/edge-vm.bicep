@@ -3,22 +3,12 @@ param tags object
 param name string
 param subnetId string
 param sshPublicKey string
-param vmSize string = 'Standard_D4s_v5'
 param adminUsername string = 'azureuser'
 
-// Host identity the flex node agent uses to authenticate to Azure (Entra) when joining AKS.
-resource hostIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: 'id-${name}'
   location: location
   tags: tags
-}
-
-resource pip 'Microsoft.Network/publicIPAddresses@2024-05-01' = {
-  name: 'pip-${name}'
-  location: location
-  tags: tags
-  sku: { name: 'Standard' }
-  properties: { publicIPAllocationMethod: 'Static' }
 }
 
 resource nic 'Microsoft.Network/networkInterfaces@2024-05-01' = {
@@ -26,7 +16,6 @@ resource nic 'Microsoft.Network/networkInterfaces@2024-05-01' = {
   location: location
   tags: tags
   properties: {
-    // Required so the host can forward pod traffic for the flex site.
     enableIPForwarding: true
     ipConfigurations: [
       {
@@ -34,7 +23,6 @@ resource nic 'Microsoft.Network/networkInterfaces@2024-05-01' = {
         properties: {
           privateIPAllocationMethod: 'Dynamic'
           subnet: { id: subnetId }
-          publicIPAddress: { id: pip.id }
         }
       }
     ]
@@ -44,13 +32,13 @@ resource nic 'Microsoft.Network/networkInterfaces@2024-05-01' = {
 resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
   name: name
   location: location
-  tags: union(tags, { role: 'plant2-edge-host' })
+  tags: tags
   identity: {
     type: 'UserAssigned'
-    userAssignedIdentities: { '${hostIdentity.id}': {} }
+    userAssignedIdentities: { '${identity.id}': {} }
   }
   properties: {
-    hardwareProfile: { vmSize: vmSize }
+    hardwareProfile: { vmSize: 'Standard_D4s_v5' }
     osProfile: {
       computerName: name
       adminUsername: adminUsername
@@ -81,8 +69,7 @@ resource vm 'Microsoft.Compute/virtualMachines@2024-07-01' = {
 }
 
 output name string = vm.name
-output publicIp string = pip.properties.ipAddress
+output id string = vm.id
 output privateIp string = nic.properties.ipConfigurations[0].properties.privateIPAddress
-output identityId string = hostIdentity.id
-output identityClientId string = hostIdentity.properties.clientId
-output identityPrincipalId string = hostIdentity.properties.principalId
+output identityId string = identity.id
+output identityClientId string = identity.properties.clientId

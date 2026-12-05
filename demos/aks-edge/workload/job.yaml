@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-comparison
+  namespace: plant2
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.azure.com/agentpool: plant2edge
+      tolerations:
+        - key: pool-generation
+          operator: Equal
+          value: initial
+          effect: NoSchedule
+      containers:
+        - name: compare
+          image: python:3.12-slim
+          command: ["python", "/app/compare.py"]
+          env:
+            - name: AZURE_OPENAI_ENDPOINT
+              valueFrom: { configMapKeyRef: { name: model-config, key: endpoint } }
+            - name: BASELINE_DEPLOYMENT
+              valueFrom: { configMapKeyRef: { name: model-config, key: baseline } }
+            - name: TUNED_DEPLOYMENT
+              valueFrom: { configMapKeyRef: { name: model-config, key: tuned } }
+            - name: AZURE_OPENAI_API_KEY
+              valueFrom: { secretKeyRef: { name: model-access, key: api-key } }
+          volumeMounts:
+            - name: code
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: code
+          configMap: { name: comparison-code }

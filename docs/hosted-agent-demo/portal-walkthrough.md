@@ -44,13 +44,17 @@ For a vision moment, only choose a model and API that explicitly support image i
 
 ## Part 3: Deploy a hosted-agent sample
 
-BYO-AKS preview supports **container-image deployment**, not source-code deployment. Use the [official sample](https://github.com/Azure-Samples/foundry-hosted-agents-on-your-aks) and follow its current quickstart for the supported agent protocol, image build, project binding, model authorization, and invocation.
+BYO-AKS supports **container-image deployment**, not source-code deployment. The attendee performs these steps; the infrastructure-only profile does not deploy an agent.
 
-The portal work above configures the Foundry resource and its AKS hosting target. The official sample then uses the supported `azd` workflow to build/deploy the sample agent image and invoke it through Foundry. The attendee performs those steps; the infrastructure-only profile does not perform them automatically.
+1. Follow [Microsoft's manual preparation guide](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources) to create or connect a container registry to the project and grant the required image-build and pull permissions. Verify the project and model deployment exist.
+2. In a separate local folder, clone `https://github.com/Azure-Samples/foundry-hosted-agents-on-your-aks`. Open a terminal in the cloned sample's root, not in this repository. Sign in to Azure CLI and azd in the same tenant.
+3. Create or select a **separate** azd environment for the sample. Bind it to your already-created project with `azd ai project add --project-id "<foundry-project-resource-id>"`. In the sample's `azure.yaml`, remove the project service's `agentHosting` block because the portal already configured hosting. Confirm the sample references your model deployment and registry. Do not run sample `azd provision` for a second Foundry resource.
+4. Run `azd deploy` in the sample folder, then `azd ai agent show --output json`. Find `instance_identity.principal_id`. If it is absent, stop and inspect the deployment; do not substitute the hosting or storage identity.
+5. In **Azure portal**, open the Foundry account that hosts the model > **Access control (IAM)** > **Add role assignment**. Have an authorized administrator assign **Cognitive Services OpenAI User** to the agent instance identity at that account scope. Allow time for role propagation.
+6. Run `azd ai agent doctor`. Continue only when the agent version is active and there are no blocking failures.
+7. Run `azd ai agent invoke --new-session "Remember the test word ORCHID. Reply with a brief acknowledgment."`, then `azd ai agent invoke "What test word did I ask you to remember?"`. Record the session ID and answer; a successful answer alone does not prove pod placement.
 
-When the sample reports an agent instance identity, follow its authorization step. For a model hosted by the same Foundry account, an administrator assigns **Cognitive Services OpenAI User** to that agent identity at the model-hosting account scope. Do not assign this role to the hosting-management or session-storage identity by mistake.
-
-For the first run, deploy the sample's basic conversational agent and confirm that a Foundry invocation succeeds on the connected AKS hosting target. Treat the Caldova MCP troubleshooting scenario as a follow-on code adaptation: the existing repo's FastAPI `/api/troubleshoot` interface is not automatically a supported Foundry agent protocol or MCP deployment.
+The [official quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks) has the current commands and identity checks. Treat Caldova MCP troubleshooting as a follow-on code adaptation: the retained FastAPI `/api/troubleshoot` interface is not automatically a supported Foundry agent protocol or MCP deployment.
 
 ## Part 4: Prove the workload runs on your AKS
 
@@ -62,7 +66,7 @@ For the first run, deploy the sample's basic conversational agent and confirm th
 ## What this demo does and does not show
 
 - **Shows:** Foundry control plane and APIs with hosted-agent sessions running in isolated pods on customer-managed AKS.
-- **Does not show:** AKS AI Manager model serving, fine-tuning, GPU metrics, or plant-local GPU vision. Those Ignite stages require GPU infrastructure and separate setup.
+- **Does not show:** AKS AI Manager model serving, fine-tuning on AKS, GPU metrics, or plant-local GPU vision. Those Ignite stages require GPU infrastructure and separate setup.
 - **Does not automatically show:** Agent Grid. It is an independent preview with eligibility and network requirements. Add it only if the preview is approved and follow its current official guide.
 - **Optional extension:** adapt the Caldova agent to call approved MCP tools after the basic hosted-agent run works. Keep test data fictional and separately validate the network path and tool permissions.
 

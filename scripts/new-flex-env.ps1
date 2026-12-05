@@ -1,19 +1,27 @@
 # Generates the shared environment file used by the Microsoft Learn flex node walkthrough
 # (plan-flex-nodes-deployment) pre-filled with this lab's resources and address plan.
-# Output: .flex/ignite-flex.env  -> copy it into your Bash environment (WSL) at ~/.config/aks-flexnode/
+# Run from demos/aks-edge. The SSH alias uses an attendee-provided Bastion tunnel.
 $ErrorActionPreference = 'Stop'
-function Get-AzdValue($name) { (azd env get-value $name).Trim() }
+function Get-AzdValue($name) {
+    $value = azd env get-value $name
+    if ($LASTEXITCODE -ne 0 -or -not $value) { throw "Missing azd environment value: $name" }
+    return $value.Trim()
+}
 
 $root = Split-Path $PSScriptRoot -Parent
+$subscription = Get-AzdValue AZURE_SUBSCRIPTION_ID
 $rg = Get-AzdValue AZURE_RESOURCE_GROUP
 $cluster = Get-AzdValue AKS_PLANT_NAME
-$aksVersion = az aks show -g $rg -n $cluster --query currentKubernetesVersion -o tsv
-$subnetId = az network vnet subnet show -g $rg --vnet-name vnet-cloud -n snet-aks-plant --query id -o tsv
-$vmId = az vm show -g $rg -n (Get-AzdValue EDGE_VM_NAME) --query id -o tsv
-$hostPrincipal = az identity show --ids (Get-AzdValue EDGE_VM_IDENTITY_ID) --query principalId -o tsv
+$aksVersion = az aks show --subscription $subscription -g $rg -n $cluster --query currentKubernetesVersion -o tsv
+if ($LASTEXITCODE -ne 0 -or -not $aksVersion) { throw 'Could not read the edge AKS version.' }
+$subnetId = az network vnet subnet show --subscription $subscription -g $rg --vnet-name vnet-cloud -n snet-aks-plant --query id -o tsv
+if ($LASTEXITCODE -ne 0 -or -not $subnetId) { throw 'Could not read the edge AKS subnet.' }
+$vmId = Get-AzdValue EDGE_VM_ID
+$hostPrincipal = az identity show --subscription $subscription --ids (Get-AzdValue EDGE_VM_IDENTITY_ID) --query principalId -o tsv
+if ($LASTEXITCODE -ne 0 -or -not $hostPrincipal) { throw 'Could not read the edge VM identity.' }
 
 $values = [ordered]@{
-    SUBSCRIPTION_ID          = (az account show --query id -o tsv)
+    SUBSCRIPTION_ID          = $subscription
     LOCATION                 = (Get-AzdValue AZURE_LOCATION)
     RESOURCE_GROUP           = $rg
     CLUSTER_NAME             = $cluster
@@ -38,7 +46,7 @@ $values = [ordered]@{
     AKS_FLEX_NODE_VERSION    = 'v0.2.0'
     AKS_RESOURCE_ID          = (Get-AzdValue AKS_PLANT_ID)
     FLEX_HOST_NAME           = (Get-AzdValue EDGE_VM_NAME)
-    FLEX_HOST_SSH_TARGET     = "azureuser@$(Get-AzdValue EDGE_VM_PUBLIC_IP)"
+    FLEX_HOST_SSH_TARGET     = 'azureuser@ignite-edge'
     FLEX_HOST_PRIVATE_IP     = (Get-AzdValue EDGE_VM_PRIVATE_IP)
     HOST_PRINCIPAL_OBJECT_ID = $hostPrincipal
     HOST_IDENTITY_CLIENT_ID  = (Get-AzdValue EDGE_VM_IDENTITY_CLIENT_ID)

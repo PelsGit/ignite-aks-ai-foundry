@@ -1,18 +1,16 @@
-# 04 - Bring the plant host into AKS with Flex nodes
+# AKS at the edge: attendee walkthrough
 
-> **Optional extended-lab exercise:** this adds a separate plant/edge-cluster scenario and is not required for the focused BYO-AKS demo. Follow the [hosted-agent guide](../hosted-agent-demo/README.md) for the CPU-only hosted-agent path.
-
-[Previous: hosting boundary](03-foundry-aks-compute.md) | [Portal experience](README.md) | [Next: isolation](05-pod-sandboxing-agent-sandbox.md)
+[Demo overview and infrastructure](README.md) | [Optional model training](training.md)
 
 **Learn:** peering connects networks, a CNI connects pods, a Flex pool describes external capacity, and bootstrap actually joins a host. You will inspect those boundaries in the portal, then prove a workload runs on the edge VM.
 
-**Before:** module 01's base deployment, approved Flex access, permission to configure the **plant** cluster and assign a role at pool scope, and an approved SSH/network path. GPU and hosted-agent exercises are not prerequisites.
+**Before:** this demo's infrastructure, approved Flex preview access, permission to configure the plant cluster and assign a role at pool scope, and an approved Azure Bastion path. GPU and hosted-agent exercises are not prerequisites.
 
 **Surfaces:** Azure portal for visual inspection and IAM; local PowerShell for the repo helper; Linux-compatible Bash/WSL for cluster preparation; an SSH session on the Linux VM for bootstrap. There is no verified end-to-end point-and-click path for this exercise. All required lab commands are included here.
 
 ## 1. Inspect the topology in Azure portal
 
-1. In the baseline group, inspect `vnet-cloud` and `vnet-plant2` peering. It simulates site connectivity, not a joined Kubernetes node.
+1. In the edge demo resource group, inspect `vnet-cloud` and `vnet-plant2` peering. It simulates site connectivity, not a joined Kubernetes node.
 2. Open `vm-plant2-edge`: Ubuntu 24.04, four vCPUs. Inspect its NIC, private IP, IP forwarding and user-assigned identity **`id-vm-plant2-edge`**. Do not create another VM or identity.
 3. Open `aks-plant-*`. Its base networking is `networkPlugin: none`; its managed node can be NotReady before CNI installation.
 4. Do **not** install Unbounded-Net on inference or agents; they keep Azure CNI/Cilium.
@@ -36,13 +34,24 @@ Use the approved effective routes/NSGs, not merely the Bicep definition. Governa
 
 ## 2. Prepare the terminal environment
 
-Run **local PowerShell 7 from the repository root**, with the existing base azd environment selected:
+Run **local PowerShell 7** from `demos/aks-edge`, with the edge azd environment selected:
 
 ```powershell
-./scripts/new-flex-env.ps1
+../../scripts/new-flex-env.ps1
 ```
 
-This writes `.flex/ignite-flex.env` with the lab's existing resource names, address plan and identity identifiers. It does not configure networking or join the host.
+This writes `.flex/ignite-flex.env` at the repository root. It does not configure networking or join the host. The helper uses the selected edge azd environment; never select the hosted-agent environment here.
+
+The VM has **no public IP**. Use an existing approved Azure Bastion with native client/tunneling support, connected to the VM's VNet by an approved route. Bastion and any required VNet connectivity are not created by this profile. In a separate terminal in the **same WSL distribution** used for the Bash and SSH steps below, sign in to the same subscription and start a tunnel using the VM resource ID from `azd env get-value EDGE_VM_ID`:
+
+```bash
+az login
+az account set --subscription "<edge-demo-subscription-id>"
+az extension add --name bastion
+az network bastion tunnel --name "<bastion-name>" --resource-group "<bastion-resource-group>" --target-resource-id "<edge-vm-resource-id>" --resource-port 22 --port 50022
+```
+
+Leave that terminal open. Configure an SSH alias `ignite-edge` in the Bash environment's `~/.ssh/config` with `HostName 127.0.0.1`, `Port 50022`, `User azureuser` and the private key matching the public key provided at deployment. Protect the file and private key. The helper's `azureuser@ignite-edge` target then uses this tunnel for SSH and SCP. Confirm with the network owner that Bastion can reach the VM and that AKS and the host can communicate; peering between the two demo VNets does not itself configure Bastion access.
 
 Use WSL Ubuntu on Windows with Azure CLI, `aks-preview`, compatible `kubectl`, `jq`, `curl`, `tar`, `sha256sum`, SSH and SCP installed. Copy the generated file and the dedicated lab keys into WSL, adjusting both paths below:
 
@@ -275,7 +284,7 @@ curl -fLsS --proto '=https' --tlsv1.2 \
 bash -n "${WORK_DIR}/bootstrap.sh"
 ```
 
-Continue only if the archive checksum is **OK** and script syntax passes. The current release has no separate bootstrap-script checksum.
+Continue only if the archive checksum is **OK** and script syntax passes. The current release has no separate bootstrap-script checksum. Review the bootstrap script before executing it.
 
 Fetch bootstrap data immediately before transfer; it contains a **one-hour token**. Do not print or commit it:
 
@@ -350,37 +359,21 @@ kubectl get node "${FLEX_NODE_NAME}" \
 
 The pod CIDR must belong to `10.101.0.0/16`; the public key must be populated.
 
-Deploy the existing mock plant MCP image to the edge. Use a new dedicated namespace; inspect an existing `plant2` namespace before reusing it:
+First verify placement without Foundry or a model:
 
 ```bash
-ACR="$(az acr list -g "${RESOURCE_GROUP}" --query '[0].loginServer' -o tsv)"
-az aks update -g "${RESOURCE_GROUP}" -n "${CLUSTER_NAME}" --attach-acr "${ACR%%.*}"
 kubectl create namespace plant2
-kubectl -n plant2 apply -f - <<EOF
-apiVersion: apps/v1
-kind: Deployment
-metadata: { name: mcp-plant-signals }
-spec:
-  selector: { matchLabels: { app: mcp-plant-signals } }
-  template:
-    metadata: { labels: { app: mcp-plant-signals } }
-    spec:
-      nodeSelector: { kubernetes.azure.com/agentpool: ${FLEX_POOL_NAME} }
-      tolerations: [{ key: pool-generation, value: initial, effect: NoSchedule }]
-      containers:
-        - name: mcp
-          image: ${ACR}/caldova-mcp-plant-signals:v1
-          ports: [{ containerPort: 8080 }]
-EOF
-kubectl -n plant2 rollout status deployment/mcp-plant-signals --timeout=5m
-kubectl -n plant2 get pods -o wide
-kubectl -n plant2 logs deployment/mcp-plant-signals
-kubectl -n plant2 exec deployment/mcp-plant-signals -- python -c "print('edge-exec-callback-ok')"
+kubectl -n plant2 run edge-check --image=python:3.12-slim --restart=Never \
+  --overrides='{"spec":{"nodeSelector":{"kubernetes.azure.com/agentpool":"plant2edge"},"tolerations":[{"key":"pool-generation","operator":"Equal","value":"initial","effect":"NoSchedule"}]}}' \
+  --command -- python -c "print('Hello from the simulated plant')"
+kubectl -n plant2 wait --for=jsonpath='{.status.phase}'=Succeeded pod/edge-check --timeout=5m
+kubectl -n plant2 get pod edge-check -o wide
+kubectl -n plant2 logs edge-check
 ```
 
-Return to **Azure portal > plant cluster > Kubernetes resources > Workloads**, namespace `plant2`. Confirm the MCP pod's actual node is the edge host. Logs and harmless exec verify the API-to-kubelet callback path; they do not prove every cross-site application route.
+In **Azure portal > AKS > Kubernetes resources > Workloads**, confirm the pod's node is the edge host. This demonstrates placement, not local model inference.
 
-**Learning boundary:** the baseline cloud agent still calls its same-cluster MCP server. This example creates no cross-cluster Service or MCP URL change and does not prove plant data stays local. Routing that tool into the cloud app is a separate reviewed exercise.
+To include actual model results, create a Foundry resource and a base model deployment yourself, then follow [Optional model training and edge results](training.md). The optional job runs on the edge node, calls the base model and, if configured, the fine-tuned model, and prints both answers. The model calls go to Foundry over the network; neither model training nor inference runs on the edge node.
 
 ## Troubleshooting and finish
 
@@ -390,7 +383,7 @@ Return to **Azure portal > plant cluster > Kubernetes resources > Workloads**, n
 | Bootstrap 401/403 | Exact identity client ID, pool-scoped role, propagation and unexpired token. |
 | Agent cache-sync errors | Temporary daemon ClusterRole/Binding and host service logs. |
 | Logs/exec timeout | Approved AKS-to-host TCP 10250 path, Site/peering and effective NSGs. |
-| Image pull fails | ACR permissions and approved registry reachability. |
+| Image pull fails | Approved reachability to the configured container registry. |
 
 After successful bootstrap remove the exact workstation temporary files created in section 6:
 
@@ -401,6 +394,6 @@ rm -f "${WORK_DIR}/${AGENT_ARCHIVE}" "${WORK_DIR}/bootstrap.sh" \
 
 Delete the disposable `plant2` workload/namespace when finished if nothing else uses it. Keep the environment file and kubeconfig protected while the host remains attached.
 
-**Carry forward:** node/Machine identity, Ready/placement/callback evidence, any unverified network paths and the separate plant kubeconfig. [Module 05](05-pod-sandboxing-agent-sandbox.md) returns to the **agents cluster**; do not reuse this plant context. [Module 08](08-cleanup.md) covers full teardown.
+**Finish:** record the node/Machine identity, placement and any model results. Follow [cleanup](README.md#cleanup); this cluster and its credentials are separate from the Foundry hosted-agent demo.
 
 **References:** [Network setup](https://learn.microsoft.com/azure/aks/configure-flex-nodes-networking), [Host and identity](https://learn.microsoft.com/azure/aks/prepare-flex-node-host-identity), [Attachment and extended cross-site validation](https://learn.microsoft.com/azure/aks/attach-flex-node-to-aks).

@@ -3,7 +3,7 @@ param tags object
 param name string
 param subnetId string
 
-// Mirrors "Prepare an AKS cluster for flex nodes": one managed system node, no built-in
+// One managed system node, no built-in
 // network plugin (Unbounded-Net is installed by you during the flex node lab), no SSH.
 // The system node stays NotReady until Unbounded-Net is installed - that's expected.
 resource aks 'Microsoft.ContainerService/managedClusters@2026-09-02-preview' = {
