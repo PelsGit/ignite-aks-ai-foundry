@@ -2,21 +2,16 @@
 
 [Demo overview](README.md) | [Prepare the AKS cluster](infrastructure.md)
 
-This walkthrough is for the person presenting the demo. The cluster is prepared in advance; **you** create and configure Foundry, model access, and the hosted agent. No Foundry resource, model deployment, or agent is pre-created by this repository.
+This walkthrough is for the person presenting the demo. The cluster, private snapshot storage, and supporting identities are prepared in advance; **you** create and configure Foundry, model access, and the hosted agent. No Foundry resource, model deployment, or agent is pre-created by this repository.
 
 Preview screens and available choices can differ by tenant and region. Stop if a step is missing or the cluster is rejected; do not switch to Foundry-managed hosting and call it BYO-AKS.
 
 ## Before opening the Foundry wizard
 
 1. Confirm the AKS cluster is **Succeeded**, in the same subscription and region you will use for the Foundry resource, and passes the current [preview prerequisites](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites).
-2. The Foundry setup needs permission to create supporting identities/storage and assign roles. The current guide lists **Owner**, or **Contributor** plus **Role Based Access Control Administrator**. If you don't have these permissions, ask a subscription administrator to prepare the identities and storage in step 3; see Microsoft's [manual preparation guide](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources).
-3. If resources must be prepared in advance, create the supporting resources in Azure portal:
-   - Search for **User assigned managed identities** > **Create**. Create a dedicated hosting identity and a separate workload/storage identity in the approved subscription and region.
-   - Open the AKS cluster > **Access control (IAM)** > **Add role assignment**. Assign **Reader** and **Kubernetes Extension Contributor** to the hosting identity, scoped to this cluster.
-   - Open the workload/storage identity > **Access control (IAM)** > **Add role assignment**. Assign **Managed Identity Federated Identity Credential Contributor** to the hosting identity, scoped to this identity.
-   - Create a dedicated **StorageV2** account with Hot tier, HTTPS-only, TLS 1.2+, shared-key access disabled, anonymous blob access disabled, and hierarchical namespace disabled. Assign **Storage Blob Data Contributor** to the workload/storage identity at the storage account scope.
-   - Record the three resource IDs (hosting identity, workload/storage identity, and storage account). Do not use personal identities or an existing production storage account.
-4. Have the approved subscription, resource group, and region ready. The Foundry resource, AKS cluster, and snapshot storage account must be in the same subscription; Foundry and AKS must also be in the same region.
+2. Obtain the prepared snapshot storage account, hosting identity, and separate snapshot workload identity names and resource IDs from [Prepare the AKS cluster](infrastructure.md). If an older deployment lacks them, ask the facilitator to prepare them before starting; do not assume AKS created them.
+3. Verify their role assignments and private connectivity as described in the infrastructure guide. If preparation needs administrator assistance, use Microsoft's [manual preparation guide](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources) and the approved network design. Do not use personal identities or an existing production storage account.
+4. Have the approved subscription, resource group, and region ready. The Foundry resource, AKS cluster, and snapshot storage account must be in the same subscription; Foundry and AKS must also be in the same region. The presenter still needs permission to create Foundry.
 
 ## Part 1: Create a Foundry resource connected to AKS
 
@@ -27,7 +22,7 @@ Keep the following values available before you start. The `azd env get-value` co
 | Subscription and region | The approved subscription and region containing the prepared AKS cluster. |
 | AKS cluster | The cluster name and resource group from the infrastructure deployment. |
 | Foundry resource group and name | An approved demo resource group and a new descriptive resource name, for example `foundry-byoaks-demo-<unique-suffix>`. |
-| Session snapshot storage | The dedicated storage account and separate workload/storage identity prepared above, or permission to create them in the wizard if offered. |
+| Session snapshot storage | The prepared dedicated storage account and separate workload/storage identity. |
 | Hosting management identity | The dedicated user-assigned identity with the roles listed above; this is **not** the workload/storage identity. |
 
 ### Open the creation wizard
@@ -64,7 +59,7 @@ Review the sections in order. The optional service storage choices below are sep
 1. Still on **Connections**, scroll to **Agent hosting (Preview)** and select **Connected AKS cluster (preview)**, not **Foundry managed**. If the preview control appears on another tab in your tenant, use that control instead.
 2. Next to **AKS Cluster**, open the cluster selector. In the **Connect AKS cluster** pane, select the prepared cluster from the **AKS Cluster** dropdown. Check both the cluster name and its resource group.
 3. Wait for the cluster check. Continue only if it reports **Meets cluster configuration requirements**. If the cluster is absent or rejected, stop and check the tenant, subscription, region, cluster state, node-pool labels, version, and [preview prerequisites](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites).
-4. In the same pane, select the dedicated account under **Session snapshot storage**, and select the separate workload identity under **Storage managed identity**. If you have the required permissions and the wizard offers **Create new**, you may create these resources there instead; verify the storage settings and role assignment against the prerequisites before continuing.
+4. In the same pane, select the prepared storage account under **Session snapshot storage**, and select the snapshot workload identity under **Storage managed identity**. These are separate from the hosting identity selected later. Do not create a replacement in the wizard: it may not meet the approved private networking requirements.
 5. Select **Select** at the bottom of the pane to apply the choices. If you need to correct them, use **Change selection** next to **AKS Cluster**. The warning about a user-assigned identity is addressed on the **Identity** tab below.
 6. Session snapshot storage is not a model deployment or agent code. Continue to **Inbound Networking**.
 
@@ -76,7 +71,7 @@ Review the sections in order. The optional service storage choices below are sep
 
 ### Identity + authentication tab
 
-1. Under **Authentication**, review **Allow API key authentication**. Use the setting approved by your organization; turning it off requires Microsoft Entra ID for supported data-plane requests. Ensure the presenter has the appropriate Foundry role assignments. This setting controls user and application authentication, not the resource's managed identity.
+1. Under **Authentication**, review **Allow API key authentication**. Use the setting approved by your organization; tenant policy may disable local/API-key authentication for Foundry accounts, requiring Microsoft Entra ID for supported data-plane requests. Ensure the presenter has the appropriate Foundry role assignments. This setting controls user and application authentication, not the resource's managed identity.
 2. Under **Resource managed identity**, for **Identity type**, select **User assigned**.
 3. Select **Select user assigned identities**. In the picker, choose the subscription, find the dedicated **hosting management identity** by name and resource group, select it, and select **Add**.
 4. Confirm that the selected identity is the hosting management identity, not the storage/workload identity or an AKS node-pool identity. It must have the AKS and workload-identity role assignments listed in **Before opening the Foundry wizard**. If they are missing, stop and ask an administrator to prepare them.

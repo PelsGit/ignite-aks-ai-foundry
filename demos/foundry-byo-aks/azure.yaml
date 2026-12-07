@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
-# Focused infrastructure-only profile. This deploys AKS prerequisites only;
+# Focused infrastructure-only profile. This deploys AKS and snapshot prerequisites;
 # the presenter creates Foundry resources and deploys the hosted-agent sample separately.
 name: foundry-byo-aks-demo
 metadata:
