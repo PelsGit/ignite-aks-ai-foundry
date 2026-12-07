@@ -16,7 +16,7 @@ Preview screens and available choices can differ by tenant and region. Stop if a
    - Open the workload/storage identity > **Access control (IAM)** > **Add role assignment**. Assign **Managed Identity Federated Identity Credential Contributor** to the hosting identity, scoped to this identity.
    - Create a dedicated **StorageV2** account with Hot tier, HTTPS-only, TLS 1.2+, shared-key access disabled, anonymous blob access disabled, and hierarchical namespace disabled. Assign **Storage Blob Data Contributor** to the workload/storage identity at the storage account scope.
    - Record the three resource IDs (hosting identity, workload/storage identity, and storage account). Do not use personal identities or an existing production storage account.
-4. Have the approved subscription, resource group, and region ready. Keep the Foundry resource, AKS cluster, and storage account in the same subscription and region, as required by the preview.
+4. Have the approved subscription, resource group, and region ready. The Foundry resource, AKS cluster, and snapshot storage account must be in the same subscription; Foundry and AKS must also be in the same region.
 
 ## Part 1: Create a Foundry resource connected to AKS
 
@@ -47,36 +47,46 @@ Keep the following values available before you start. The `azd env get-value` co
    | **Region** | Select the same supported region as the AKS cluster. |
    | **Name** | Enter a new descriptive Foundry resource name; use a different suffix if the portal rejects the name. |
    | **Application Insights**, if shown | Select an approved existing resource or the offered new resource for agent tracing. If the field says **None** because you lack permission, select an approved existing resource or ask an administrator for permission. |
+   | **Default project name** | Enter a descriptive name for the first project, or retain the suggested name if it is suitable. The wizard creates this project with the Foundry resource; record its name for Part 2. |
 
-2. Select **Next** or the **Connections** tab.
+2. Read the **Content Review Policy** and the linked data-processing information. Select **Next** or the **Connections** tab.
+
+### Connections tab: credential and service storage
+
+Review the sections in order. The optional service storage choices below are separate from the **required session snapshot storage** in the AKS selector.
+
+1. **Credential storage for connected tools > Key Vault:** For the basic demo, leave **Select Azure Key Vault** unset if your policy allows Foundry-managed credential storage. If your organization requires its own vault, select **Select Azure Key Vault**, choose the approved vault in the **Select Key Vault** pane, and select **Add**; the pane also offers **Create new**. Confirm the vault access and network requirements with your administrator. This vault stores connection credentials; it is not the encryption key selected on the **Encryption** tab. See [Key Vault connection guidance](https://learn.microsoft.com/azure/foundry/how-to/set-up-key-vault-connection).
+2. **Agent service:** Leave the resource grid empty for the basic demo if policy permits. Foundry manages threads, messages, deployments, and files by default. If your organization requires its own resources, select **Select Resources** and configure the model deployment, Cosmos DB, Foundry IQ, and Storage Account in the **Select storage for Agent service** pane with your administrator; review the [bring-your-own-resources requirements](https://learn.microsoft.com/azure/ai-foundry/agents/how-to/use-your-own-resources). These are not the AKS snapshot storage settings.
+3. **Speech and Language service > Storage Account:** Leave **Select Storage Account** unset for this demo if policy permits. Select an approved account only if those services and your organization's storage policy require it; it is not the AKS snapshot storage account selector.
 
 ### Connections tab: select the cluster and snapshot resources
 
-1. On **Connections**, find **Agent hosting (Preview)** and select **Connected AKS cluster (preview)**, not **Foundry managed**. If the preview control appears on another tab in your tenant, use that control instead.
+1. Still on **Connections**, scroll to **Agent hosting (Preview)** and select **Connected AKS cluster (preview)**, not **Foundry managed**. If the preview control appears on another tab in your tenant, use that control instead.
 2. Next to **AKS Cluster**, open the cluster selector. In the **Connect AKS cluster** pane, select the prepared cluster from the **AKS Cluster** dropdown. Check both the cluster name and its resource group.
 3. Wait for the cluster check. Continue only if it reports **Meets cluster configuration requirements**. If the cluster is absent or rejected, stop and check the tenant, subscription, region, cluster state, node-pool labels, version, and [preview prerequisites](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites).
 4. In the same pane, select the dedicated account under **Session snapshot storage**, and select the separate workload identity under **Storage managed identity**. If you have the required permissions and the wizard offers **Create new**, you may create these resources there instead; verify the storage settings and role assignment against the prerequisites before continuing.
 5. Select **Select** at the bottom of the pane to apply the choices. If you need to correct them, use **Change selection** next to **AKS Cluster**. The warning about a user-assigned identity is addressed on the **Identity** tab below.
-6. Leave unrelated service connections at their approved defaults unless your organization requires otherwise. Session snapshot storage is not a model deployment or agent code. Continue to **Inbound Networking**.
+6. Session snapshot storage is not a model deployment or agent code. Continue to **Inbound Networking**.
 
 ### Networking tabs
 
-1. On **Inbound Networking**, use the access configuration approved for this demo and your organization's policy. Confirm that the presenter and required services can reach the resource; do not enable public access merely to bypass a policy or validation failure.
-2. Select **Next** and review **Outbound Networking**. Apply the approved outbound configuration and confirm it permits the required connections for your environment. If private networking or an outbound restriction is required but its configuration is unknown, stop and consult the network administrator and current preview prerequisites.
-3. Select **Next** to open **Identity**. Do not assume the default network configuration is suitable for every tenant.
+1. On **Inbound Networking**, **Inbound Access** offers **All networks**, **Selected networks**, and **Disabled**. Select the configuration approved for this demo and your organization's policy. With **Disabled**, access requires private endpoint connections. Confirm the presenter and required services can reach the resource; do not enable public access merely to bypass a policy or validation failure.
+2. Select **Next** and review **Outbound Networking**. The **Network isolation mode for Agent** choices shown are **No Outbound Networking** and **Custom VNet**. Choose the approved configuration and confirm the required connections are available. If private networking or an outbound restriction is required but its configuration is unknown, stop and consult the network administrator and current preview prerequisites.
+3. Select **Next** to open **Identity + authentication**. Do not assume the default network configuration is suitable for every tenant.
 
-### Identity tab
+### Identity + authentication tab
 
-1. For **Identity type**, select **User assigned**.
-2. Select **Select user assigned identities**. In the picker, choose the subscription, find the dedicated **hosting management identity** by name and resource group, select it, and select **Add**.
-3. Confirm that the selected identity is the hosting management identity, not the storage/workload identity or an AKS node-pool identity. It must have the AKS and workload-identity role assignments listed in **Before opening the Foundry wizard**. If they are missing, stop and ask an administrator to prepare them.
-4. Select **Next** to continue.
+1. Under **Authentication**, review **Allow API key authentication**. Use the setting approved by your organization; turning it off requires Microsoft Entra ID for supported data-plane requests. Ensure the presenter has the appropriate Foundry role assignments. This setting controls user and application authentication, not the resource's managed identity.
+2. Under **Resource managed identity**, for **Identity type**, select **User assigned**.
+3. Select **Select user assigned identities**. In the picker, choose the subscription, find the dedicated **hosting management identity** by name and resource group, select it, and select **Add**.
+4. Confirm that the selected identity is the hosting management identity, not the storage/workload identity or an AKS node-pool identity. It must have the AKS and workload-identity role assignments listed in **Before opening the Foundry wizard**. If they are missing, stop and ask an administrator to prepare them.
+5. Select **Next** to continue.
 
 ### Encryption, tags, and review
 
-1. On **Encryption**, use the organization's approved setting. Keep the default only if policy permits it; if a customer-managed key is required, obtain the approved key and permissions before continuing.
+1. On **Encryption**, review **Encrypt data using a customer-managed key**. Leave it unchecked only if Microsoft-managed encryption is approved by policy; if a customer-managed key is required, obtain the approved key and permissions before continuing.
 2. On **Tags**, enter any required organizational or demo cost tags. Select **Review + create**.
-3. Check the subscription, resource group, region, name, **Connected AKS cluster** selection, cluster, snapshot storage, storage identity, and hosting management identity. Return to the relevant tab to correct any mismatch. Review the networking, encryption, estimated charges, and terms as applicable.
+3. Check the subscription, resource group, region, resource and default project names, **Connected AKS cluster** selection, cluster, snapshot storage, storage identity, and hosting management identity. Return to the relevant tab to correct any mismatch. Review credential and service storage, authentication, networking, encryption, estimated charges, and terms as applicable.
 4. Wait for validation to pass, then select **Create**. If validation fails, inspect the reported field or permissions and correct the cause before retrying.
 5. Wait for the deployment to complete and select **Go to resource**. On **Overview**, confirm that the resource is available or its provisioning state succeeded. Check the connected-cluster/hosting status if exposed in your portal; investigate any reported error before continuing to Part 2.
 
@@ -85,7 +95,7 @@ The tenant check confirms that the **choice** is visible, not that the cluster i
 ## Part 2: Create a project and choose a no-GPU model
 
 1. Open [Foundry](https://ai.azure.com) and select the resource created in Part 1.
-2. Create or select a project in that resource. Use the project chosen for this demo throughout the deployment.
+2. Select the default project named in Part 1, or create/select another project in that resource if appropriate. Use the project chosen for this demo throughout the deployment.
 3. Open **Model catalog** and select a model that supports the sample agent's protocol and tool-calling needs. Choose a supported **Standard/serverless** deployment, not **Managed compute**.
 4. Review the model's availability, region, quota, price, throughput limits, and data-processing terms. Standard/serverless avoids allocating GPU VMs in your tenant; it does not guarantee model capacity or zero cost.
 5. Create the deployment and wait for it to report ready. Record the deployment name and project/account identifiers without recording keys in shared notes.
