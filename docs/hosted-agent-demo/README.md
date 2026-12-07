@@ -4,7 +4,7 @@
 
 This is the focused, portal-led demo for **Foundry's hosted-agent runtime on a customer-managed AKS cluster**. Foundry remains the agent management and invocation service; the hosted agent's isolated session workloads run on the AKS cluster you operate.
 
-The attendee creates and configures the Foundry resource, model, and agent during the demo. The preparation deployment creates only a resource group, virtual network/subnet, and one qualified AKS cluster with a system pool and a Kata sandbox pool. It does **not** create a Foundry resource or project, model deployment, container registry, MCP server, agent, or agent pod.
+The attendee creates and configures the Foundry resource, model, and agent during the demo. Preparation creates the resource group, network, AKS cluster, private session snapshot storage, and the two supporting identities and their role assignments. It does **not** create a Foundry resource or project, model deployment, container registry, MCP server, agent, or agent pod.
 
 ## What maps to Ignite
 
@@ -28,8 +28,8 @@ Without GPU capacity, do not claim to reproduce the Ignite model-serving, fine-t
 
 ## Demo flow
 
-1. A facilitator prepares the cluster by following [Infrastructure-only setup](infrastructure.md). This is the only pre-deployed environment.
-2. The attendee follows the [Portal walkthrough](portal-walkthrough.md) to create the Foundry resource with connected AKS hosting and configure the required supporting identities/storage.
+1. A facilitator prepares the cluster and snapshot resources by following [Infrastructure-only setup](infrastructure.md).
+2. The attendee follows the [Portal walkthrough](portal-walkthrough.md) to create the Foundry resource with connected AKS hosting and select the prepared identities and storage.
 3. The attendee creates a project and model deployment, then deploys a container-based hosted-agent sample through Foundry's supported BYO-AKS workflow. The portal creates and configures Foundry resources; the official sample uses `azd` for the agent image deployment and invocation.
 4. The attendee invokes the agent, then reads the matching Foundry-managed workload and logs in AKS. No manual Kubernetes deployment of the agent is performed.
 

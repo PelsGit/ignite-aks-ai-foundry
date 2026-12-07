@@ -42,7 +42,29 @@ module aks 'modules/aks.bicep' = {
   }
 }
 
+module snapshots 'modules/snapshots.bicep' = {
+  scope: rg
+  name: 'snapshot-storage'
+  params: {
+    location: location
+    tags: tags
+    token: token
+    clusterName: clusterName
+    vnetId: network.outputs.vnetId
+    privateEndpointSubnetId: network.outputs.privateEndpointSubnetId
+  }
+  dependsOn: [
+    aks
+  ]
+}
+
 output AZURE_LOCATION string = location
 output AZURE_RESOURCE_GROUP string = rg.name
 output AKS_HOSTED_AGENTS_NAME string = aks.outputs.name
 output AKS_HOSTED_AGENTS_ID string = aks.outputs.id
+output SNAPSHOT_STORAGE_ACCOUNT_NAME string = snapshots.outputs.storageAccountName
+output SNAPSHOT_STORAGE_ACCOUNT_ID string = snapshots.outputs.storageAccountId
+output HOSTING_IDENTITY_NAME string = snapshots.outputs.hostingIdentityName
+output HOSTING_IDENTITY_ID string = snapshots.outputs.hostingIdentityId
+output SNAPSHOT_WORKLOAD_IDENTITY_NAME string = snapshots.outputs.workloadIdentityName
+output SNAPSHOT_WORKLOAD_IDENTITY_ID string = snapshots.outputs.workloadIdentityId
