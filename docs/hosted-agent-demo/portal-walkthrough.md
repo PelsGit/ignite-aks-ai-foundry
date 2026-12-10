@@ -100,15 +100,78 @@ For a vision moment, only choose a model and API that explicitly support image i
 
 ## Part 3: Deploy a hosted-agent sample
 
-BYO-AKS supports **container-image deployment**, not source-code deployment. The attendee performs these steps; the infrastructure-only profile does not deploy an agent.
+This part includes a few terminal commands, but you do **not** need to write an agent or manage Kubernetes. The sample packages a small agent and deploys it through Foundry to the AKS hosting connection you created in Part 1.
 
-1. Follow [Microsoft's manual preparation guide](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources) to create or connect a container registry to the project and grant the required image-build and pull permissions. Verify the project and model deployment exist.
-2. In a separate local folder, clone `https://github.com/Azure-Samples/foundry-hosted-agents-on-your-aks`. Open a terminal in the cloned sample's root, not in this repository. Sign in to Azure CLI and azd in the same tenant.
-3. Create or select a **separate** azd environment for the sample. Bind it to your already-created project with `azd ai project add --project-id "<foundry-project-resource-id>"`. In the sample's `azure.yaml`, remove the project service's `agentHosting` block because the portal already configured hosting. Set the project service's model deployment entry and the agent service's `AZURE_AI_MODEL_DEPLOYMENT_NAME` to match the deployment you created. For GPT-OSS, the deployment name must start with `gpt-oss-` so the sample selects its chat-completions client. Confirm the sample references your registry. Do not run sample `azd provision` for a second Foundry resource.
-4. Run `azd deploy` in the sample folder, then `azd ai agent show --output json`. Find `instance_identity.principal_id`. If it is absent, stop and inspect the deployment; do not substitute the hosting or storage identity.
-5. In **Azure portal**, open the Foundry account that hosts the model > **Access control (IAM)** > **Add role assignment**. Have an authorized administrator assign **Cognitive Services OpenAI User** to the agent instance identity at that account scope. Allow time for role propagation.
-6. Run `azd ai agent doctor`. Continue only when the agent version is active and there are no blocking failures.
-7. Run `azd ai agent invoke --new-session "Remember the test word ORCHID. Reply with a brief acknowledgment."`, then `azd ai agent invoke "What test word did I ask you to remember?"`. Record the session ID and answer; a successful answer alone does not prove pod placement.
+**A few terms in plain language**
+
+- A **container image** is the packaged version of the sample that Foundry can run. A **container registry** is where that package is stored so the deployment can find it.
+- An **azd environment** is a named set of deployment settings for this sample. It is not an Azure environment or a new Foundry resource.
+- The **agent instance identity** is the identity the running agent uses when it calls the model. It is different from the identity that connects Foundry to AKS and the identity used for session storage.
+
+Before starting, confirm the Foundry project and model deployment from Part 2 are ready. You also need Git, Azure CLI, and Azure Developer CLI (`azd`) installed; Microsoft's [prerequisites guide](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites) links to the current installers. The sample needs a container registry connected to the project, with permission to build and retrieve its image. Use the [official quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks) for the portal-based registry setup, and the [manual preparation guide](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources) for supporting identities and storage. If you are unsure whether these are ready, pause and ask the person who prepared the subscription.
+
+1. **Get the sample.** In a separate local folder (not this repository), open a terminal and run:
+
+   ```console
+   git clone https://github.com/Azure-Samples/foundry-hosted-agents-on-your-aks
+   cd foundry-hosted-agents-on-your-aks
+   ```
+
+   Sign in to Azure CLI and Azure Developer CLI (`azd`) using accounts from the same Microsoft Entra tenant as the Foundry project:
+
+   ```console
+   az login
+   azd auth login
+   az account show --output table
+   ```
+
+   Check that the displayed subscription is the approved one. These tools let the sample communicate with Azure; signing in does not create or change your AKS cluster.
+
+2. **Point the sample at your existing project.** Create a new azd environment for this demo, or select its existing dedicated environment:
+
+   ```console
+   azd env new "<demo-environment-name>" --subscription "<approved-subscription-id>" --location "<cluster-region>"
+   ```
+
+   Use the approved subscription ID and the same region as the cluster. If the environment already exists, select it instead:
+
+   ```console
+   azd env select "<demo-environment-name>"
+   ```
+
+   Then link that environment to the Foundry project:
+
+   ```console
+   azd ai project add --project-id "<foundry-project-resource-id>"
+   ```
+
+   Use the **project resource ID**, not the Foundry account ID or a web address. In the sample's `azure.yaml` file, remove the `agentHosting` block under the project service: the portal already connected the cluster. Set the project service's model deployment entry and the agent service's `AZURE_AI_MODEL_DEPLOYMENT_NAME` to match the deployment you created. For GPT-OSS, the deployment name must start with `gpt-oss-` so the sample selects its chat-completions client. Leave the remaining project settings in place, and check that the sample refers to the registry you prepared. Do not run `azd provision`; this portal-led path must not create a second Foundry resource.
+
+3. **Deploy the sample.** From the sample folder, run:
+
+   ```console
+   azd deploy
+   azd ai agent show --output json
+   ```
+
+   The first command packages and deploys the agent; the second displays its status and identity. Find `instance_identity.principal_id` in the output. If it is missing, stop and inspect the deployment with the person who prepared the environment. Do not use the hosting or storage identity instead.
+
+4. **Allow the agent to use the model.** In **Azure portal**, open the Foundry account that hosts the model > **Access control (IAM)** > **Add role assignment**. Ask an authorized administrator to assign **Cognitive Services OpenAI User** to the agent instance identity at that account's scope. This grants model access; it does not give the agent access to the AKS cluster. Allow time for the role assignment to take effect.
+
+5. **Check and try the agent.** Run the diagnostic command and continue only when the agent version is active and there are no blocking failures:
+
+   ```console
+   azd ai agent doctor
+   ```
+
+   Start a session and ask the agent to remember a test word, then ask it to repeat the word:
+
+   ```console
+   azd ai agent invoke --new-session "Remember the test word ORCHID. Reply with a brief acknowledgment."
+   azd ai agent invoke "What test word did I ask you to remember?"
+   ```
+
+   Record the session ID and response. The response shows that the agent answered through Foundry; Part 4 checks separately that its workload ran on your AKS cluster.
 
 The [official quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks) has the current commands and identity checks. Treat Caldova MCP troubleshooting as a follow-on code adaptation: the retained FastAPI `/api/troubleshoot` interface is not automatically a supported Foundry agent protocol or MCP deployment.
 
