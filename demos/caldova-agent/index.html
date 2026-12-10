@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caldova | Production line operations</title>
+<style>
+:root{font:14px "Segoe UI",system-ui,sans-serif;color:#202b31;background:#eef2f1}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer}
+.topbar{height:56px;background:#fff;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid #e1e6e4;gap:14px}
+.logo,.avatar{display:grid;place-items:center;flex:none}.logo{background:#713a30;color:white;width:27px;height:27px;border-radius:6px;font-weight:700}
+.brand{font-weight:700}.divider{height:25px;border-left:1px solid #e3e7e5}.top-user{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px}
+.azure{color:#597468;margin-right:10px}.avatar{width:29px;height:29px;background:#f2e7e2;border-radius:50%;font-size:10px;color:#684239}
+small,.muted{color:#6b7778}.layout{display:grid;grid-template-columns:195px 1fr;min-height:calc(100vh - 56px)}
+aside{background:#fff;border-right:1px solid #e2e8e5;display:flex;flex-direction:column;padding:23px 10px 12px}
+.plant{display:flex;align-items:center;gap:9px;margin:0 10px 27px}.plant-icon{background:#f5e9e3;color:#8b5145;padding:8px;font-weight:700}
+.plant strong,.plant small,.profile strong,.profile small{display:block}.nav-label{font-size:10px;letter-spacing:.08em;font-weight:700;color:#77807e;margin:0 10px 10px}
+.nav-item{padding:10px;border-radius:3px;color:#5c6868;display:block}.nav-item.active{color:#62362d;background:#f4e9e4;font-weight:600}.nav-icon{display:inline-block;width:25px}
+.profile{margin-top:auto;border-top:1px solid #e8edeb;padding:15px 7px 0;display:flex;gap:9px;font-size:11px}
+main{padding:16px;max-width:1600px;width:100%;margin:auto}.crumb{font-size:11px;color:#778584}h1{font-size:20px;margin:8px 0 10px;display:inline-block}h2{font-size:15px;margin:0 0 4px}h3{font-size:14px;margin:0 0 8px}
+.subtitle{font-size:11px;margin-left:10px}.selector{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:12px}.selector select{border:1px solid #cfd7d4;background:#fff;padding:6px;border-radius:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.stat,.card{background:#fff;border:1px solid #dfe6e2;border-radius:4px;box-shadow:0 1px 3px #253c3010}
+.stat{padding:9px;display:flex;justify-content:space-between;align-items:center}.stat strong{font-size:21px;font-weight:500}.stat span,.stat small{display:block}.stat small{font-size:10px;margin-top:3px}
+.content{display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:8px}.card{padding:11px}.floor-header{display:flex;justify-content:space-between;gap:8px}.floor-header small{font-size:10px}
+.floor svg{display:block;width:100%;height:auto;max-height:365px}.floor button.line-button{background:transparent;border:0;text-align:left}.floor-note{border-top:1px solid #e4e9e6;padding:11px 0 4px;display:flex;align-items:center;gap:10px;font-size:11px}
+.status{display:inline-block;border:1px solid #82a98a;color:#447750;border-radius:3px;padding:2px 6px;font-size:10px}.status.attention{border-color:#bca476;color:#927239}
+.primary{background:#894638;border:1px solid #894638;color:#fff;border-radius:4px;padding:9px 13px;font-size:11px;font-weight:600}.primary:disabled{opacity:.55;cursor:wait}.floor-footer{display:flex;justify-content:space-between;align-items:center}
+.line-row{display:flex;justify-content:space-between;align-items:center;padding:7px;border:0;border-bottom:1px solid #e8edeb;background:#fff;width:100%;text-align:left}.line-row.selected{background:#e8f0f3}.line-row strong,.line-row small{display:block}.line-row strong{font-size:11px}.line-row small{font-size:10px;margin-top:3px}
+.events{border-top:1px solid #dfe7e3;margin-top:8px;padding-top:10px}.event{padding:7px 0;border-bottom:1px solid #edf0ef;font-size:10px}.event b{display:flex;justify-content:space-between}.event span{display:block;margin-top:4px}.footnote{font-size:9px;color:#9daaa6;margin-top:12px}
+.investigation{margin-top:8px;display:none}.investigation.open{display:block}.investigation-head{display:flex;justify-content:space-between;align-items:start;gap:12px}.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.evidence article{border:1px solid #e2e8e5;border-radius:4px;padding:10px;background:#fafcfb}.evidence h3{font-size:12px}.evidence ul{padding-left:17px;font-size:11px;color:#586463;line-height:1.55}.chat{border-top:1px solid #e1e7e4;margin-top:12px;padding-top:12px}.messages{white-space:pre-wrap;line-height:1.55;font-size:12px;min-height:28px}.message{margin:8px 0;padding:10px;background:#f4f7f6;border-radius:4px}.message.user{background:#f8efeb}.composer{display:flex;gap:8px;margin-top:10px}.composer input{flex:1;min-width:0;padding:9px;border:1px solid #cfd9d4;border-radius:4px}.error{color:#9e342b}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{display:none}.content{grid-template-columns:1fr}.evidence{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.subtitle{display:block;margin:0 0 10px}.top-user small{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar"><span class="logo">C</span><span class="brand">Caldova</span><span class="divider"></span><span>Production line operations</span><span class="top-user"><span class="azure">● Azure</span><span class="avatar">NO</span><span>Nadia<br><small>VP of Manufacturing Operations</small></span></span></header>
+<div class="layout">
+<aside><div class="plant"><span class="plant-icon">P2</span><div><strong>Plant 2</strong><small>Packaging operations</small></div></div><div class="nav-label">OPERATIONS</div><div class="nav-item active"><span class="nav-icon">▣</span>Overview</div><div class="nav-item"><span class="nav-icon">≡</span>Production lines</div><div class="nav-item"><span class="nav-icon">!</span>Incidents</div><div class="nav-item"><span class="nav-icon">⚒</span>Maintenance</div><div class="profile"><span class="avatar">NO</span><div><strong>Nadia</strong><small>VP of Manufacturing Operations</small></div></div></aside>
+<main><div class="crumb">Production operations &nbsp;/&nbsp; Plant 2 &nbsp;/&nbsp; Factory overview</div><h1>Factory overview</h1><span class="subtitle muted">Production line status and micro-stop warnings</span>
+<div class="selector"><strong>Plant</strong><select aria-label="Plant"><option>Plant 2</option></select><span class="muted">Fictional demo data · Packaging A</span></div>
+<div class="stats"><div class="stat"><div><span>Production lines</span><small>In selected area</small></div><strong id="line-count">—</strong></div><div class="stat"><div><span>Operational</span><small>No active warnings</small></div><strong id="running-count">—</strong></div><div class="stat"><div><span>Needs attention</span><small>Warnings or stopped lines</small></div><strong id="attention-count">—</strong></div></div>
+<div class="content">
+<section class="card floor"><div class="floor-header"><div><h2>Production floor</h2><small>Plant 2 · Packaging A. Select a line to review its status.</small></div><small>✓ Operational &nbsp; ! Attention</small></div>
+<svg viewBox="0 0 700 365" role="img" aria-label="Isometric view of four fictional production lines">
+<defs><g id="machine"><path d="M0 16 42 0 79 21 37 39Z" fill="#f3f5f5" stroke="#d7dddf"/><path d="M0 16 37 39 37 72 0 49Z" fill="#cbd4d8"/><path d="M37 39 79 21 79 54 37 72Z" fill="#aebbc3"/><path d="M8 26 24 35 24 46 8 37Z" fill="#3376a2"/></g></defs>
+<path d="M58 186 329 24 649 198 380 354Z" fill="#f0f4f3"/><path d="M100 191 331 55 606 204 378 330Z" fill="none" stroke="#d5e0e0" stroke-width="2"/>
+<g font-size="16" fill="#202c30" font-weight="600"><text x="284" y="52">Line 05</text><text x="215" y="95">Line 06</text><text x="147" y="138">Line 07</text><text x="80" y="181">Line 08</text></g>
+<g><use href="#machine" x="349" y="29"/><use href="#machine" x="431" y="73"/><use href="#machine" x="513" y="117"/><use href="#machine" x="595" y="161"/>
+<use href="#machine" x="280" y="72"/><use href="#machine" x="362" y="116"/><use href="#machine" x="444" y="160"/><use href="#machine" x="526" y="204"/>
+<use href="#machine" x="211" y="115"/><use href="#machine" x="293" y="159"/><use href="#machine" x="375" y="203"/><use href="#machine" x="457" y="247"/>
+<use href="#machine" x="142" y="158"/><use href="#machine" x="224" y="202"/><use href="#machine" x="306" y="246"/><use href="#machine" x="388" y="290"/></g>
+<g fill="#398446" stroke="#fff" stroke-width="3"><circle cx="488" cy="113" r="11"/><circle cx="421" cy="159" r="11"/><circle cx="285" cy="246" r="11"/></g><g fill="#fff" font-size="14" font-weight="700"><text x="483" y="118">✓</text><text x="416" y="164">✓</text><text x="280" y="251">✓</text></g>
+<g><rect x="314" y="182" width="228" height="42" rx="5" fill="#aa660c"/><text x="324" y="199" fill="white" font-size="13" font-weight="700">⚠  Line 07 · Attention</text><text x="344" y="215" fill="white" font-size="11">Multiple stop and restart warnings</text></g>
+</svg><div class="floor-note"><strong id="selected-name">Line 07</strong><span id="selected-status" class="status attention">Attention</span><span class="muted" id="selected-description">Multiple stop and restart warnings recorded.</span></div><div class="floor-footer"><small>Plant 2 · <span id="selected-footer">Line 07</span></small><button class="primary" id="open-investigation">Review stop and restart records →</button></div></section>
+<section class="card"><h2>Line status</h2><small>Plant 2 · Packaging A</small><div id="lines"></div><div class="events"><h3>Recent micro-stops</h3><small>Line 7 · Recorded stop and restart events</small><div id="events"></div><p class="footnote">Fictional demo events; not a live plant system.</p></div></section>
+</div>
+<section class="card investigation" id="investigation"><div class="investigation-head"><div><h2>Line 07 investigation</h2><small>Simulated evidence · Recommendations require human review</small></div><button class="primary" id="start">Investigate with hosted agent</button></div><div class="evidence" id="evidence"></div><div class="chat"><h3>Investigation assistant</h3><div class="messages" id="messages" aria-live="polite"><span class="muted">Start an investigation to ask the Foundry hosted agent about line 7.</span></div><form class="composer" id="chat-form"><input id="question" maxlength="4000" placeholder="Ask a follow-up question" aria-label="Ask the agent"><button class="primary" id="send">Send</button></form></div></section>
+<p class="footnote">Caldova production line operations · Plant 2 · Fictional demonstration</p>
+</main></div>
+<script>
+let data, selected="line-7", responseId=null;
+const $=id=>document.getElementById(id);
+function element(tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el}
+function selectLine(id){
+ selected=id;const line=data.lines.find(x=>x.id===id);$("selected-name").textContent=line.name;$("selected-footer").textContent=line.name;
+ $("selected-status").textContent=line.status==="attention"?"Attention":"Operational";$("selected-status").className=`status ${line.status==="attention"?"attention":""}`;
+ $("selected-description").textContent=id==="line-7"?"Multiple stop and restart warnings recorded.":"No active warnings in the fictional data.";
+ $("open-investigation").disabled=id!=="line-7";$("investigation").classList.remove("open");
+ document.querySelectorAll(".line-row").forEach(row=>row.classList.toggle("selected",row.dataset.id===id));
+}
+async function init(){
+ const response=await fetch("/api/cases");if(!response.ok)throw Error("Could not load fictional plant data.");data=await response.json();
+ $("line-count").textContent=data.lines.length;$("running-count").textContent=data.lines.filter(x=>x.status==="operational").length;$("attention-count").textContent=data.lines.filter(x=>x.status==="attention").length;
+ for(const line of data.lines){const row=document.createElement("button");row.className="line-row";row.dataset.id=line.id;const description=document.createElement("span");description.append(element("strong",line.name),element("small",line.process));row.append(description,element("span",line.status==="attention"?"Attention":"Operational",`status ${line.status==="attention"?"attention":""}`));row.onclick=()=>selectLine(line.id);$("lines").append(row)}
+ data.events.forEach((event,i)=>{const box=element("div","","event"),title=document.createElement("b");title.append(element("span",event.time),element("span",event.duration));box.append(title,element("span",`Event ${i+1}`),element("span","Readiness checks recorded before restart","muted"));$("events").append(box)});
+ for(const group of Object.values(data.evidence["line-7"])){const article=document.createElement("article"),list=document.createElement("ul");article.append(element("h3",group.source));group.observations.forEach(x=>list.append(element("li",x)));article.append(list);$("evidence").append(article)}
+ selectLine("line-7");
+}
+$("open-investigation").onclick=()=>{$("investigation").classList.add("open");$("investigation").scrollIntoView({behavior:"smooth"})};
+async function ask(message){
+ const messages=$("messages");if(!responseId)messages.replaceChildren();messages.append(element("div",message,"message user"));const pending=element("div","Investigating with the hosted agent…","message");messages.append(pending);$("start").disabled=$("send").disabled=true;
+ try{const response=await fetch("/api/investigate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,previous_response_id:responseId})});const result=await response.json();if(!response.ok)throw Error(result.error||"Agent request failed.");pending.textContent=result.text;responseId=result.id}
+ catch(error){pending.textContent=error.message;pending.classList.add("error")}finally{$("start").disabled=$("send").disabled=false}
+}
+$("start").onclick=()=>{responseId=null;ask("Investigate the micro-stops on line-7. Summarize the evidence, possible causes, uncertainties and safe next steps.")};
+$("chat-form").onsubmit=e=>{e.preventDefault();const question=$("question").value.trim();if(question){$("question").value="";ask(question)}};
+init().catch(error=>{$("lines").textContent=error.message});
+</script>
+</body>
+</html>
