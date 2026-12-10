@@ -42,6 +42,16 @@ module aks 'modules/aks.bicep' = {
   }
 }
 
+module registry 'modules/registry.bicep' = {
+  scope: rg
+  name: 'container-registry'
+  params: {
+    location: location
+    tags: tags
+    token: token
+  }
+}
+
 module snapshots 'modules/snapshots.bicep' = {
   scope: rg
   name: 'snapshot-storage'
@@ -62,6 +72,9 @@ output AZURE_LOCATION string = location
 output AZURE_RESOURCE_GROUP string = rg.name
 output AKS_HOSTED_AGENTS_NAME string = aks.outputs.name
 output AKS_HOSTED_AGENTS_ID string = aks.outputs.id
+output AZURE_CONTAINER_REGISTRY_NAME string = registry.outputs.name
+output AZURE_CONTAINER_REGISTRY_RESOURCE_ID string = registry.outputs.id
+output AZURE_CONTAINER_REGISTRY_ENDPOINT string = registry.outputs.loginServer
 output SNAPSHOT_STORAGE_ACCOUNT_NAME string = snapshots.outputs.storageAccountName
 output SNAPSHOT_STORAGE_ACCOUNT_ID string = snapshots.outputs.storageAccountId
 output HOSTING_IDENTITY_NAME string = snapshots.outputs.hostingIdentityName
