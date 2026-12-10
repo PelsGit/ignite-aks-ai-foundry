@@ -108,7 +108,9 @@ This part includes a few terminal commands, but you do **not** need to write an 
 - An **azd environment** is a named set of deployment settings for this sample. It is not an Azure environment or a new Foundry resource.
 - The **agent instance identity** is the identity the running agent uses when it calls the model. It is different from the identity that connects Foundry to AKS and the identity used for session storage.
 
-Before starting, confirm the Foundry project and model deployment from Part 2 are ready. You also need Git, Azure CLI, and Azure Developer CLI (`azd`) installed; Microsoft's [prerequisites guide](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites) links to the current installers. The sample needs a container registry connected to the project, with permission to build and retrieve its image. Use the [official quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks) for the portal-based registry setup, and the [manual preparation guide](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources) for supporting identities and storage. If you are unsure whether these are ready, pause and ask the person who prepared the subscription.
+Before starting, confirm the Foundry project and model deployment from Part 2 are ready. You also need Git, Azure CLI, and Azure Developer CLI (`azd`) installed; Microsoft's [prerequisites guide](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites) links to the current installers. **The portal-created Foundry resource and `azd ai project add` do not create a container registry for this path.** Steps 3-5 below create or reuse one, grant build and pull access, and connect it to the project before deployment.
+
+The commands below use **Bash**, including Azure Cloud Shell in Bash mode. Run them in order in the same terminal and selected azd environment; stop if any command fails rather than continuing with empty values. If you already linked the project and hit the missing-registry error, resume at **step 3** without creating another azd environment or Foundry resource. Resource creation and role assignments require appropriate permissions; ask an authorized administrator to perform those steps if necessary. Registry storage and remote builds incur charges.
 
 1. **Get the sample.** In a separate local folder (not this repository), open a terminal and run:
 
@@ -117,7 +119,7 @@ Before starting, confirm the Foundry project and model deployment from Part 2 ar
    cd foundry-hosted-agents-on-your-aks
    ```
 
-   Sign in to Azure CLI and Azure Developer CLI (`azd`) using accounts from the same Microsoft Entra tenant as the Foundry project:
+   Sign in to Azure CLI and Azure Developer CLI (`azd`) using accounts from the same Microsoft Entra tenant as the Foundry project. Cloud Shell normally already has an Azure CLI session, so skip `az login` there; still sign in to azd if needed:
 
    ```console
    az login
@@ -133,32 +135,170 @@ Before starting, confirm the Foundry project and model deployment from Part 2 ar
    azd env new "<demo-environment-name>" --subscription "<approved-subscription-id>" --location "<cluster-region>"
    ```
 
-   Use the approved subscription ID and the same region as the cluster. If the environment already exists, select it instead:
+   Use the approved subscription ID and the same region as the cluster. The azd environment name is a local settings label; it does not need to match the Foundry project name. If the environment already exists, select it instead:
 
    ```console
    azd env select "<demo-environment-name>"
    ```
 
-   Then link that environment to the Foundry project:
+   Retrieve the existing project's resource ID if you have not copied it already:
+
+   ```bash
+   az cognitiveservices account project show \
+     --name "<foundry-account-name>" \
+     --resource-group "<foundry-resource-group>" \
+     --project-name "<foundry-project-name>" \
+     --query id --output tsv
+   ```
+
+   Then link that environment to the Foundry project using the returned ID:
 
    ```console
    azd ai project add --project-id "<foundry-project-resource-id>"
    ```
 
-   Use the **project resource ID**, not the Foundry account ID or a web address. In the sample's `azure.yaml` file, remove the `agentHosting` block under the project service: the portal already connected the cluster. Set the project service's model deployment entry and the agent service's `AZURE_AI_MODEL_DEPLOYMENT_NAME` to match the deployment you created. For GPT-OSS, the deployment name must start with `gpt-oss-` so the sample selects its chat-completions client. Leave the remaining project settings in place, and check that the sample refers to the registry you prepared. Do not run `azd provision`; this portal-led path must not create a second Foundry resource.
+   Use the **project resource ID**, not the Foundry account ID or a web address; it ends with `/accounts/<account-name>/projects/<project-name>`. In the sample's `azure.yaml` file, remove the `agentHosting` block under the project service: the portal already connected the cluster. Set the project service's model deployment entry and the agent service's `AZURE_AI_MODEL_DEPLOYMENT_NAME` to match the deployment you created. For GPT-OSS, the deployment name must start with `gpt-oss-` so the sample selects its chat-completions client. Leave the remaining project settings in place. Do not run `azd provision` or `azd up` to fix a missing registry; use the targeted setup below to preserve the existing Foundry hosting configuration.
 
-3. **Deploy the sample.** From the sample folder, run:
+3. **Create or select a container registry.** In your existing sample folder and azd environment, replace all five placeholders:
 
-   ```console
-   azd deploy
+   ```bash
+   SUBSCRIPTION_ID="<approved-subscription-id>"
+   FOUNDRY_RESOURCE_GROUP="<foundry-resource-group>"
+   FOUNDRY_ACCOUNT="<foundry-account-name>"
+   FOUNDRY_PROJECT="<foundry-project-name>"
+   ACR_NAME="<globally-unique-registry-name>"
+
+   az account set --subscription "$SUBSCRIPTION_ID"
+
+   LOCATION=$(az cognitiveservices account show \
+     --name "$FOUNDRY_ACCOUNT" --resource-group "$FOUNDRY_RESOURCE_GROUP" \
+     --query location --output tsv)
+
+   PROJECT_ID=$(az cognitiveservices account project show \
+     --name "$FOUNDRY_ACCOUNT" --resource-group "$FOUNDRY_RESOURCE_GROUP" \
+     --project-name "$FOUNDRY_PROJECT" --query id --output tsv)
+
+   printf 'Region: %s\nProject: %s\n' "$LOCATION" "$PROJECT_ID"
+   ```
+
+   Confirm the output identifies your existing project and cluster region. The registry name must be globally unique, with 5-50 letters or digits and no hyphens; it need not match the project or environment name.
+
+   For a new demo registry, run the following only if Basic SKU and its network access are approved. It creates the registry in the existing Foundry resource group, disables the admin/password account, and explicitly uses registry-level RBAC:
+
+   ```bash
+   az acr create \
+     --name "$ACR_NAME" --resource-group "$FOUNDRY_RESOURCE_GROUP" \
+     --location "$LOCATION" --sku Basic \
+     --admin-enabled false --role-assignment-mode rbac
+   ```
+
+   Alternatively, create it in **Azure portal > Create a resource > Container Registry**, using those settings and **RBAC Registry Permissions**, or reuse an approved registry. For reuse, skip `az acr create` and set `ACR_RESOURCE_GROUP` below to its resource group. Do not change an existing registry's permission mode or networking. If policy requires a private endpoint, have the network administrator prepare an appropriate registry and a build host with connectivity; ordinary Cloud Shell is not automatically inside that network.
+
+   Read the actual registry endpoint rather than constructing it from the name, then save it in the selected azd environment:
+
+   ```bash
+   ACR_RESOURCE_GROUP="$FOUNDRY_RESOURCE_GROUP"
+
+   ACR_ENDPOINT=$(az acr show \
+     --name "$ACR_NAME" --resource-group "$ACR_RESOURCE_GROUP" \
+     --query loginServer --output tsv)
+   ACR_ID=$(az acr show \
+     --name "$ACR_NAME" --resource-group "$ACR_RESOURCE_GROUP" \
+     --query id --output tsv)
+
+   azd env set AZURE_CONTAINER_REGISTRY_ENDPOINT "$ACR_ENDPOINT"
+   azd env set AZURE_CONTAINER_REGISTRY_RESOURCE_ID "$ACR_ID"
+
+   az acr show --name "$ACR_NAME" --resource-group "$ACR_RESOURCE_GROUP" \
+     --query '{server:loginServer,state:provisioningState,adminEnabled:adminUserEnabled,permissionMode:roleAssignmentMode}' \
+     --output json
+   ```
+
+   Continue only when the server is nonempty, provisioning is `Succeeded`, and the admin account is disabled.
+
+4. **Grant build and image-pull permissions.** The sample sets `docker.remoteBuild: true`, so ACR builds the image remotely; you do not need a local Docker daemon in Cloud Shell. Your signed-in user needs **Container Registry Tasks Contributor** on the registry. The **Foundry project's managed identity**, not the hosting, storage, or agent instance identity, needs **AcrPull** on a registry using registry-level RBAC.
+
+   Retrieve both principal IDs. If either is empty or `null`, stop and have the administrator check the signed-in user or the project's system-assigned identity; do not substitute another identity:
+
+   ```bash
+   DEVELOPER_PRINCIPAL_ID=$(az ad signed-in-user show --query id --output tsv)
+   PROJECT_PRINCIPAL_ID=$(az cognitiveservices account project show \
+     --name "$FOUNDRY_ACCOUNT" --resource-group "$FOUNDRY_RESOURCE_GROUP" \
+     --project-name "$FOUNDRY_PROJECT" --query identity.principalId --output tsv)
+
+   printf 'Developer principal: %s\nProject principal: %s\n' \
+     "$DEVELOPER_PRINCIPAL_ID" "$PROJECT_PRINCIPAL_ID"
+   ```
+
+   An authorized administrator should run the following with the confirmed IDs and registry scope. Role assignment permission is separate from permission to create a registry; do not grant subscription-wide access:
+
+   ```bash
+   az role assignment create \
+     --assignee-object-id "$DEVELOPER_PRINCIPAL_ID" --assignee-principal-type User \
+     --role "Container Registry Tasks Contributor" --scope "$ACR_ID"
+
+   az role assignment create \
+     --assignee-object-id "$PROJECT_PRINCIPAL_ID" --assignee-principal-type ServicePrincipal \
+     --role "AcrPull" --scope "$ACR_ID"
+   ```
+
+   These commands assume the registry-level RBAC mode selected above. For an existing **ABAC-enabled** registry, the pull role is **Container Registry Repository Reader**, not AcrPull; remote builds also require the permissions described in Microsoft's [ACR guidance](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-private-azure-container-registry#review-rbac). Have the administrator apply that registry's approved roles instead of running the RBAC-only pair unchanged. Allow time for role propagation.
+
+5. **Connect the registry to the existing Foundry project.** Setting the azd endpoint selects the build destination; it does not itself create the project's registry connection or grant pull access.
+
+   First list the project's registry connections:
+
+   ```bash
+   az cognitiveservices account project connection list \
+     --name "$FOUNDRY_ACCOUNT" --resource-group "$FOUNDRY_RESOURCE_GROUP" \
+     --project-name "$FOUNDRY_PROJECT" --category ContainerRegistry \
+     --output json
+   ```
+
+   If a connection already targets the selected registry, reuse it and verify its resource ID and permissions. Otherwise, a user with project connection write permission can create a **new** connection using the following Bash commands. Choose an unused connection name; do not overwrite an existing connection. This matches the [azd Foundry project's managed-identity connection configuration](https://github.com/Azure/azure-dev/blob/main/cli/azd/extensions/azure.ai.projects/synthesis/templates/modules/foundry-project.bicep) and uses the same preview API:
+
+   ```bash
+   ACR_CONNECTION_NAME="demo-container-registry"
+
+   CONNECTION_BODY=$(jq -n \
+     --arg endpoint "$ACR_ENDPOINT" \
+     --arg registryId "$ACR_ID" \
+     --arg principalId "$PROJECT_PRINCIPAL_ID" \
+     '{properties: {
+       category: "ContainerRegistry",
+       target: $endpoint,
+       authType: "ManagedIdentity",
+       credentials: {clientId: $principalId, resourceId: $registryId},
+       isSharedToAll: true,
+       metadata: {ResourceId: $registryId}
+     }}')
+
+   az rest --method put \
+     --url "https://management.azure.com${PROJECT_ID}/connections/${ACR_CONNECTION_NAME}?api-version=2025-04-01-preview" \
+     --body "$CONNECTION_BODY"
+
+   az rest --method get \
+     --url "https://management.azure.com${PROJECT_ID}/connections/${ACR_CONNECTION_NAME}?api-version=2025-04-01-preview" \
+     --query '{category:properties.category,target:properties.target,registryId:properties.metadata.ResourceId}' \
+     --output json
+   ```
+
+   `jq` is available in Cloud Shell. Continue only when the connection category is `ContainerRegistry`, its target matches `$ACR_ENDPOINT`, and its resource ID matches `$ACR_ID`. This readback confirms configuration, not successful image building or runtime pull; the next steps test those separately. Do not enable registry admin credentials to work around an identity or network failure.
+
+6. **Deploy the sample.** From the sample folder, run:
+
+   ```bash
+   azd deploy &&
    azd ai agent show --output json
    ```
 
-   The first command packages and deploys the agent; the second displays its status and identity. Find `instance_identity.principal_id` in the output. If it is missing, stop and inspect the deployment with the person who prepared the environment. Do not use the hosting or storage identity instead.
+   The first command remotely builds, publishes, and deploys the agent; the second runs only if deployment succeeds and displays its status and identity. Find `instance_identity.principal_id` in the output. If it is missing, stop and inspect the deployment with the person who prepared the environment. Do not use the hosting or storage identity instead.
 
-4. **Allow the agent to use the model.** In **Azure portal**, open the Foundry account that hosts the model > **Access control (IAM)** > **Add role assignment**. Ask an authorized administrator to assign **Cognitive Services OpenAI User** to the agent instance identity at that account's scope. This grants model access; it does not give the agent access to the AKS cluster. Allow time for the role assignment to take effect.
+   If deployment reports **could not determine container registry endpoint**, repeat the endpoint lookup and both `azd env set` commands in step 3 in the same selected environment. A build `403` can indicate missing build permissions or blocked network access; an image-pull failure requires checking the project identity's pull role, connection, and network path. **Agent name could not be resolved** after a failed deployment is a follow-on error, not evidence that you need another agent or project.
 
-5. **Check and try the agent.** Run the diagnostic command and continue only when the agent version is active and there are no blocking failures:
+7. **Allow the agent to use the model.** In **Azure portal**, open the Foundry account that hosts the model > **Access control (IAM)** > **Add role assignment**. Ask an authorized administrator to assign **Cognitive Services OpenAI User** to the agent instance identity at that account's scope. This grants model access; it does not give the agent access to the AKS cluster. Allow time for the role assignment to take effect.
+
+8. **Check and try the agent.** Run the diagnostic command and continue only when the agent version is active and there are no blocking failures:
 
    ```console
    azd ai agent doctor
@@ -194,5 +334,6 @@ The [official quickstart](https://learn.microsoft.com/azure/foundry/agents/quick
 - [Official BYO-AKS quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks)
 - [BYO-AKS prerequisites](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites)
 - [Manually prepare BYO-AKS supporting resources](https://learn.microsoft.com/azure/foundry/agents/how-to/manually-prepare-hosted-agent-own-aks-resources)
+- [Hosted-agent container registry selection and permissions](https://learn.microsoft.com/azure/foundry/agents/how-to/deploy-hosted-agent-private-azure-container-registry)
 - [BYO-AKS feature availability](https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agent-own-aks-feature-availability)
 - [Ignite hosted-agent announcement](https://devblogs.microsoft.com/foundry/hosted-agents-foundry-agent-service-ignite-2026/)
