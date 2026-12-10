@@ -2,7 +2,7 @@
 
 [Demo overview](README.md) | [Prepare the AKS cluster](infrastructure.md)
 
-This walkthrough is for the person presenting the demo. The cluster, private snapshot storage, and supporting identities are prepared in advance; **you** create and configure Foundry, model access, and the hosted agent. No Foundry resource, model deployment, or agent is pre-created by this repository.
+This walkthrough is for the person presenting the demo. The cluster, private snapshot storage, container registry, and supporting identities are prepared in advance; **you** create and configure Foundry, model access, and the hosted agent. No Foundry resource, model deployment, or agent is pre-created by this repository.
 
 Preview screens and available choices can differ by tenant and region. Stop if a step is missing or the cluster is rejected; do not switch to Foundry-managed hosting and call it BYO-AKS.
 
@@ -108,7 +108,7 @@ This part includes a few terminal commands, but you do **not** need to write an 
 - An **azd environment** is a named set of deployment settings for this sample. It is not an Azure environment or a new Foundry resource.
 - The **agent instance identity** is the identity the running agent uses when it calls the model. It is different from the identity that connects Foundry to AKS and the identity used for session storage.
 
-Before starting, confirm the Foundry project and model deployment from Part 2 are ready. You also need Git, Azure CLI, and Azure Developer CLI (`azd`) installed; Microsoft's [prerequisites guide](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites) links to the current installers. **The portal-created Foundry resource and `azd ai project add` do not create a container registry for this path.** Steps 3-5 below create or reuse one, grant build and pull access, and connect it to the project before deployment.
+Before starting, confirm the Foundry project and model deployment from Part 2 are ready. You also need Git, Azure CLI, and Azure Developer CLI (`azd`) installed; Microsoft's [prerequisites guide](https://learn.microsoft.com/azure/foundry/agents/how-to/hosted-agent-own-aks-prerequisites) links to the current installers. **Infrastructure preparation now creates the container registry.** Obtain its name, resource group, resource ID and endpoint from the facilitator's [deployment outputs](infrastructure.md). The portal-created Foundry resource and `azd ai project add` do not select it automatically. Steps 3-5 below select the prepared registry in the sample environment, grant build and pull access, and connect it to the project before deployment.
 
 The commands below use **Bash**, including Azure Cloud Shell in Bash mode. Run them in order in the same terminal and selected azd environment; stop if any command fails rather than continuing with empty values. If you already linked the project and hit the missing-registry error, resume at **step 3** without creating another azd environment or Foundry resource. Resource creation and role assignments require appropriate permissions; ask an authorized administrator to perform those steps if necessary. Registry storage and remote builds incur charges.
 
@@ -159,14 +159,15 @@ The commands below use **Bash**, including Azure Cloud Shell in Bash mode. Run t
 
    Use the **project resource ID**, not the Foundry account ID or a web address; it ends with `/accounts/<account-name>/projects/<project-name>`. In the sample's `azure.yaml` file, remove the `agentHosting` block under the project service: the portal already connected the cluster. Set the project service's model deployment entry and the agent service's `AZURE_AI_MODEL_DEPLOYMENT_NAME` to match the deployment you created. For GPT-OSS, the deployment name must start with `gpt-oss-` so the sample selects its chat-completions client. Leave the remaining project settings in place. Do not run `azd provision` or `azd up` to fix a missing registry; use the targeted setup below to preserve the existing Foundry hosting configuration.
 
-3. **Create or select a container registry.** In your existing sample folder and azd environment, replace all five placeholders:
+3. **Select the prepared container registry.** In your existing sample folder and azd environment, replace all six placeholders. Use the `AZURE_CONTAINER_REGISTRY_NAME` and `AZURE_RESOURCE_GROUP` values from the **infrastructure** outputs for the registry fields; the Foundry resource group can be different:
 
    ```bash
    SUBSCRIPTION_ID="<approved-subscription-id>"
    FOUNDRY_RESOURCE_GROUP="<foundry-resource-group>"
    FOUNDRY_ACCOUNT="<foundry-account-name>"
    FOUNDRY_PROJECT="<foundry-project-name>"
-   ACR_NAME="<globally-unique-registry-name>"
+   ACR_NAME="<prepared-registry-name>"
+   ACR_RESOURCE_GROUP="<infrastructure-resource-group>"
 
    az account set --subscription "$SUBSCRIPTION_ID"
 
@@ -181,24 +182,11 @@ The commands below use **Bash**, including Azure Cloud Shell in Bash mode. Run t
    printf 'Region: %s\nProject: %s\n' "$LOCATION" "$PROJECT_ID"
    ```
 
-   Confirm the output identifies your existing project and cluster region. The registry name must be globally unique, with 5-50 letters or digits and no hyphens; it need not match the project or environment name.
-
-   For a new demo registry, run the following only if Basic SKU and its network access are approved. It creates the registry in the existing Foundry resource group, disables the admin/password account, and explicitly uses registry-level RBAC:
-
-   ```bash
-   az acr create \
-     --name "$ACR_NAME" --resource-group "$FOUNDRY_RESOURCE_GROUP" \
-     --location "$LOCATION" --sku Basic \
-     --admin-enabled false --role-assignment-mode rbac
-   ```
-
-   Alternatively, create it in **Azure portal > Create a resource > Container Registry**, using those settings and **RBAC Registry Permissions**, or reuse an approved registry. For reuse, skip `az acr create` and set `ACR_RESOURCE_GROUP` below to its resource group. Do not change an existing registry's permission mode or networking. If policy requires a private endpoint, have the network administrator prepare an appropriate registry and a build host with connectivity; ordinary Cloud Shell is not automatically inside that network.
+   Confirm the output identifies your existing project and cluster region. Do not create another registry here. If an older infrastructure deployment has no registry output, ask the facilitator to preview and provision the updated infrastructure profile first. Do not switch to the infrastructure azd environment in the sample folder. If policy requires a private registry endpoint, have the network administrator prepare an appropriate registry and a build host with connectivity; ordinary Cloud Shell is not automatically inside that network.
 
    Read the actual registry endpoint rather than constructing it from the name, then save it in the selected azd environment:
 
    ```bash
-   ACR_RESOURCE_GROUP="$FOUNDRY_RESOURCE_GROUP"
-
    ACR_ENDPOINT=$(az acr show \
      --name "$ACR_NAME" --resource-group "$ACR_RESOURCE_GROUP" \
      --query loginServer --output tsv)
