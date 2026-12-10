@@ -301,7 +301,7 @@ The commands below use **Bash**, including Azure Cloud Shell in Bash mode. Run t
 
    Record the session ID and response. The response shows that the agent answered through Foundry; Part 4 checks separately that its workload ran on your AKS cluster.
 
-The [official quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks) has the current commands and identity checks. Treat Caldova MCP troubleshooting as a follow-on code adaptation: the retained FastAPI `/api/troubleshoot` interface is not automatically a supported Foundry agent protocol or MCP deployment.
+The [official quickstart](https://learn.microsoft.com/azure/foundry/agents/quickstarts/quickstart-hosted-agent-own-aks) has the current commands and identity checks. Continue to the [Caldova investigation and optional training](caldova.md) to replace the sample with the fictional troubleshooting agent and open its local dashboard. That agent uses an in-container read-only evidence tool; the retained FastAPI/MCP application is not automatically deployed.
 
 ## Part 4: Prove the workload runs on your AKS
 
@@ -315,7 +315,7 @@ The [official quickstart](https://learn.microsoft.com/azure/foundry/agents/quick
 - **Shows:** Foundry control plane and APIs with hosted-agent sessions running in isolated pods on customer-managed AKS.
 - **Does not show:** AKS AI Manager model serving, fine-tuning on AKS, GPU metrics, or plant-local GPU vision. Those Ignite stages require GPU infrastructure and separate setup.
 - **Does not automatically show:** Agent Grid. It is an independent preview with eligibility and network requirements. Add it only if the preview is approved and follow its current official guide.
-- **Optional extension:** adapt the Caldova agent to call approved MCP tools after the basic hosted-agent run works. Keep test data fictional and separately validate the network path and tool permissions.
+- **Caldova extension:** the dashboard and hosted agent use fictional bundled evidence, not live plant systems. The dashboard runs locally and calls the agent through Foundry; the investigation tool runs inside the hosted agent.
 
 ## References
 

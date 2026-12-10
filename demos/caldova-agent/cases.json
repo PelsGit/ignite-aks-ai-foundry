@@ -1,0 +1,22 @@
+{
+  "lines": [
+    {"id": "line-5", "name": "Line 05", "status": "operational", "equipment": "BLP-205", "process": "Wash · Fill · Inspect · Pack"},
+    {"id": "line-6", "name": "Line 06", "status": "operational", "equipment": "BLP-206", "process": "Wash · Fill · Inspect · Pack"},
+    {"id": "line-7", "name": "Line 07", "status": "attention", "equipment": "BLP-207", "process": "Hot-foil lot coder · Pack"},
+    {"id": "line-8", "name": "Line 08", "status": "operational", "equipment": "BLP-208", "process": "Wash · Fill · Inspect · Pack"}
+  ],
+  "evidence": {
+    "line-7": {
+      "signals": {"source": "Simulated plant signals", "observations": ["Seal temperature is falling below the 165°C setpoint.", "E-417: seal temperature below tolerance, 9 alarms.", "W-122: incomplete seals reported by inspection, 31 warnings.", "W-045: occasional forming vacuum warning, 2 alarms.", "14 micro-stops in the last hour."]},
+      "readiness": {"source": "Simulated readiness checks", "observations": ["Seal plate temperature is outside tolerance.", "The weekly heater cartridge resistance check is incomplete.", "Line clearance, material lot verification and vision calibration are marked complete."]},
+      "manual": {"source": "Fictional equipment manual", "observations": ["E-417 can be associated with a degraded heater cartridge or a loose thermocouple; qualified personnel must follow approved procedures.", "W-122 can follow insufficient seal temperature or pressure.", "Restart requires the site's approved checks and any required quality approval."]},
+      "history": {"source": "Simulated maintenance history", "observations": ["A heater cartridge was replaced on 2026-10-02.", "Thermocouple TC-2 was reseated after E-417 on 2026-11-03.", "The weekly resistance check was skipped on 2026-11-18."]},
+      "inventory": {"source": "Simulated spare inventory", "observations": ["Three HC-650W heater cartridges are recorded in Plant 2 stores."]}
+    }
+  },
+  "events": [
+    {"time": "08:14:22", "duration": "49 sec"},
+    {"time": "08:32:08", "duration": "63 sec"},
+    {"time": "08:50:41", "duration": "58 sec"}
+  ]
+}
